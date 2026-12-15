@@ -1,0 +1,83 @@
+/* Dark theme: Charcoal #171717 · Green #39C95A · Crimson #A31C1B
+   Screen only, so invoices and reports always print on white. */
+/* Home banner and navigation */
+:root { --hero-bg: #eef0f4; --nav-accent: #eaaa00; --strand: #ffffff;
+  --ribbon-a1: #3a0f34; --ribbon-a2: #9a6a95; --ribbon-b1: #eaaa00; --ribbon-b2: #f6d98a; --ribbon-c1: #5b2153; --ribbon-c2: #c9a9c6;
+  --glow-1: #dde3e8; --glow-2: #eaaa00; }
+:root { --art-bg: #dde3e8; --logo: #3a0f34; --hero-1: #220820; --hero-2: #4a1542; --hero-disc: #dde3e8; --hero-main: #3a0f34; --hero-accent: #eaaa00; --hero-line: #3a0f34; }
+
+@media screen {
+  html.dark {
+    color-scheme: dark;
+    --hero-bg: #171717; --nav-accent: #39c95a; --strand: #c9ffd6; --strand-alpha: .2;
+    --ribbon-a1: #0e5c28; --ribbon-a2: #39c95a; --ribbon-b1: #39c95a; --ribbon-b2: #12381f; --ribbon-c1: #a31c1b; --ribbon-c2: #3b0b0b;
+    --glow-1: #39c95a; --glow-2: #a31c1b;
+    --art-bg: #262626; --logo: #39c95a; --hero-1: #0d0d0d; --hero-2: #202020; --hero-disc: #2e2e2e; --hero-main: #39c95a; --hero-accent: #a31c1b; --hero-line: #f5f5f5;
+
+    --color-ice: #383838; --color-ice-light: #171717;
+    --color-slate-50: #222222; --color-slate-100: #2c2c2c; --color-slate-200: #3a3a3a; --color-slate-300: #5c5c5c;
+    --color-slate-400: #a3a3a3; --color-slate-500: #bababa; --color-slate-600: #d0d0d0; --color-slate-700: #e2e2e2;
+    --color-slate-800: #efefef; --color-slate-900: #fafafa;
+
+    --color-brand-50: #172a1d; --color-brand-100: #1c3b25; --color-brand-200: #2b5a39; --color-brand-300: #3d8050;
+    --color-brand-400: #39c95a; --color-brand-500: #39c95a; --color-brand-600: #39c95a; --color-brand-700: #5bd877;
+    --color-brand-800: #39c95a; --color-brand-900: #0f0f0f;
+
+    --color-gold-300: #c22423; --color-gold-400: #a31c1b; --color-gold-500: #e04443; --color-gold-600: #ff7170;
+
+    --color-rose-50: rgb(244 63 94 / .14); --color-rose-100: rgb(244 63 94 / .22); --color-rose-200: rgb(244 63 94 / .4);
+    --color-rose-600: #ff7a7a; --color-rose-700: #ff9a9a;
+    --color-amber-50: rgb(245 158 11 / .13); --color-amber-100: rgb(245 158 11 / .22); --color-amber-200: rgb(245 158 11 / .4);
+    --color-amber-600: #fbbf24; --color-amber-700: #fcd34d; --color-amber-800: #fcd34d; --color-amber-900: #fde68a;
+    --color-emerald-50: rgb(57 201 90 / .13); --color-emerald-100: rgb(57 201 90 / .22); --color-emerald-200: rgb(57 201 90 / .4);
+    --color-emerald-600: #39c95a; --color-emerald-700: #6be085; --color-emerald-800: #8ae99f;
+    --color-sky-50: rgb(14 165 233 / .14); --color-sky-100: rgb(14 165 233 / .22); --color-sky-700: #7dd3fc; --color-sky-800: #a5e0fd;
+  }
+
+  /* White surfaces become raised charcoal */
+  .dark .bg-white, .dark .focus\:bg-white:focus { background-color: #212121; }
+  .dark .bg-white\/90, .dark .bg-white\/95, .dark .bg-white\/80 { background-color: rgb(33 33 33 / .94); }
+  .dark .bg-white\/60 { background-color: rgb(23 23 23 / .65); }
+  .dark .hover\:bg-white:hover { background-color: #2c2c2c; }
+  .dark .ring-white { --tw-ring-color: #2c2c2c; }
+  .dark [role='switch'] > span { background-color: #fff; }
+
+  /* Headings and links that were dark ink become bright */
+  .dark .text-brand-900 { color: #fafafa; }
+  .dark .hover\:text-brand-900:hover, .dark .hover\:text-brand-800:hover { color: #6be085; }
+  .dark .text-brand-100 { color: #e4e4e4; }
+  .dark .text-brand-200 { color: #cfcfcf; }
+  .dark .text-brand-300 { color: #b5b5b5; }
+
+  /* Green fills carry near-black text */
+  .dark .bg-brand-800, .dark .bg-brand-700, .dark .bg-brand-600 { color: #06180b; }
+
+  /* Crimson fills carry white text */
+  .dark .bg-gold-400, .dark .bg-gold-500, .dark .hover\:bg-gold-300:hover { color: #fff; }
+  .dark .text-gold-400 { color: #ff7170; }
+  .dark .bg-gold-300\/20, .dark .bg-gold-300\/40 { background-color: rgb(163 28 27 / .22); }
+
+  /* Solid status colours that carry white text */
+  .dark .bg-rose-600 { background-color: #a31c1b; }
+  .dark .hover\:bg-rose-700:hover { background-color: #c22423; }
+  .dark .bg-emerald-600 { background-color: #1d7a34; }
+
+  /* Dark overlays, tooltips and toasts stay dark */
+  .dark .bg-slate-900\/50 { background-color: rgb(0 0 0 / .7); }
+  .dark .bg-slate-900\/80 { background-color: rgb(0 0 0 / .85); }
+  .dark .bg-slate-900, .dark .bg-slate-800 { background-color: #3a3a3a; color: #fff; }
+
+  /* Gradient panels with white text */
+  .dark [class*='from-brand-'] { --tw-gradient-from: #101010; --tw-gradient-via: #15301d; --tw-gradient-to: #1d4a2a; }
+
+  /* Festival banners with a light background keep their dark text */
+  .dark .on-light .text-brand-900 { color: #2a0a26; }
+  .dark .on-light .text-slate-700 { color: #334155; }
+
+  /* Keep colour swatches and garment drawings visible on charcoal */
+  .dark .border-black\/10 { border-color: rgb(255 255 255 / .4); }
+  .dark .art-shape [stroke]:not([stroke='#eaaa00']) { stroke: #ededed; }
+
+  /* Soften the decorative circles behind garment drawings */
+  .dark svg > circle[fill='#fff'] { opacity: .05; }
+}

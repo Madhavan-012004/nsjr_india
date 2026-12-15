@@ -1,0 +1,160 @@
+import { useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { House, LayoutGrid, Search, ShoppingBag, User, Heart, MapPin, Phone, Mail, Clock, MessageCircle } from 'lucide-react'
+import { Logo, cx } from '../components/ui.jsx'
+import { useStore } from '../store/StoreContext.jsx'
+
+const TAB_ROOTS = ['/', '/categories', '/account']
+const HIDE_NAV = ['/product/', '/checkout', '/payment/', '/order-success', '/payment-failed', '/login', '/signup', '/invoice']
+
+export default function CustomerLayout() {
+  const { pathname } = useLocation()
+  const showMobileHeader = TAB_ROOTS.includes(pathname)
+  const hideNav = HIDE_NAV.some((p) => pathname.startsWith(p) || pathname.endsWith(p))
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <DesktopHeader />
+      {showMobileHeader && <MobileHeader />}
+      <main className={cx('mx-auto w-full max-w-7xl flex-1 px-4 md:px-6', hideNav ? 'pb-6' : 'pb-24 md:pb-10')}>
+        <Outlet />
+      </main>
+      {!hideNav && <Footer />}
+      {!hideNav && <BottomNav />}
+    </div>
+  )
+}
+
+function MobileHeader() {
+  const { session } = useStore()
+  return (
+    <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur md:hidden">
+      <div className="flex h-14 items-center justify-between px-4">
+        <Logo compact />
+        <Link to="/wishlist" aria-label="Wishlist" className="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-700 active:bg-slate-100">
+          <Heart size={22} />
+          {session.wishlist.length > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-white" />}
+        </Link>
+      </div>
+    </header>
+  )
+}
+
+function DesktopHeader() {
+  const { activeCategories, cartCount, session, user } = useStore()
+  const [q, setQ] = useState('')
+  const nav = useNavigate()
+  return (
+    <header className="sticky top-0 z-30 hidden border-b border-slate-200/70 bg-white/90 backdrop-blur md:block">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-6">
+        <Logo />
+        <nav className="flex items-center gap-1 text-sm font-medium">
+          {activeCategories.slice(0, 4).map((c) => (
+            <NavLink key={c.id} to={`/shop/${c.slug}`} className={({ isActive }) => cx('rounded-lg px-3 py-2 transition hover:bg-brand-50 hover:text-brand-800', isActive ? 'text-brand-800' : 'text-slate-600')}>
+              {c.name}
+            </NavLink>
+          ))}
+          <NavLink to="/categories" className="rounded-lg px-3 py-2 text-slate-600 hover:bg-brand-50">More</NavLink>
+        </nav>
+        <form className="ml-auto flex-1 max-w-sm" onSubmit={(e) => { e.preventDefault(); nav(`/search?q=${encodeURIComponent(q)}`) }}>
+          <div className="relative">
+            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for shirts, sarees, kurtis…" className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm outline-none focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-100" />
+          </div>
+        </form>
+        <div className="flex items-center gap-1">
+          <HeaderIcon to="/wishlist" label="Wishlist" icon={Heart} badge={session.wishlist.length} />
+          <HeaderIcon to="/account" label={user ? user.name.split(' ')[0] : 'Login'} icon={User} />
+          <HeaderIcon to="/cart" label="Cart" icon={ShoppingBag} badge={cartCount} />
+        </div>
+      </div>
+    </header>
+  )
+}
+
+function HeaderIcon({ to, label, icon: Icon, badge }) {
+  return (
+    <Link to={to} className="relative flex flex-col items-center rounded-xl px-3 py-1.5 text-slate-700 transition hover:bg-brand-50 hover:text-brand-800">
+      <Icon size={20} />
+      <span className="mt-0.5 text-[11px] font-medium">{label}</span>
+      {badge > 0 && <span className="absolute right-1.5 top-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">{badge}</span>}
+    </Link>
+  )
+}
+
+function BottomNav() {
+  const { cartCount } = useStore()
+  const items = [
+    { to: '/', label: 'Home', icon: House, end: true },
+    { to: '/categories', label: 'Categories', icon: LayoutGrid },
+    { to: '/search', label: 'Search', icon: Search },
+    { to: '/cart', label: 'Cart', icon: ShoppingBag, badge: cartCount },
+    { to: '/account', label: 'Account', icon: User },
+  ]
+  return (
+    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur md:hidden" aria-label="Main">
+      <div className="grid h-16 grid-cols-5">
+        {items.map(({ to, label, icon: Icon, badge, end }) => (
+          <NavLink key={to} to={to} end={end} className={({ isActive }) => cx('relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition', isActive ? 'text-brand-800' : 'text-slate-500')}>
+            {({ isActive }) => (
+              <>
+                <span className={cx('flex h-8 w-14 items-center justify-center rounded-full transition', isActive && 'bg-brand-100')}>
+                  <Icon size={21} strokeWidth={isActive ? 2.4 : 2} />
+                </span>
+                {label}
+                {badge > 0 && <span className="absolute left-1/2 top-1.5 ml-2 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">{badge}</span>}
+              </>
+            )}
+          </NavLink>
+        ))}
+      </div>
+    </nav>
+  )
+}
+
+function Footer() {
+  const { db, activeCategories } = useStore()
+  const s = db.settings.store
+  const wa = s.whatsapp.replace(/\D/g, '')
+  return (
+    <footer className="mb-16 mt-10 bg-brand-900 text-brand-100 md:mb-0">
+      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 md:grid-cols-4 md:px-6">
+        <div>
+          <Logo light />
+          <p className="mt-3 text-sm text-brand-200">{s.tagline}. Quality clothing for the whole family.</p>
+          {wa && (
+            <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white">
+              <MessageCircle size={16} /> Chat on WhatsApp
+            </a>
+          )}
+        </div>
+        <FooterCol title="Shop">
+          {activeCategories.slice(0, 5).map((c) => <Link key={c.id} to={`/shop/${c.slug}`}>{c.name}</Link>)}
+        </FooterCol>
+        <FooterCol title="Help">
+          <Link to="/orders">Track Order</Link>
+          <Link to="/info/shipping">Shipping Policy</Link>
+          <Link to="/info/returns">Return & Refund</Link>
+          <Link to="/info/terms">Terms & Conditions</Link>
+          <Link to="/info/privacy">Privacy Policy</Link>
+        </FooterCol>
+        <FooterCol title="Contact">
+          {s.address && <span className="flex gap-2"><MapPin size={16} className="mt-0.5 shrink-0" />{s.address}</span>}
+          {s.phone && <a href={`tel:${s.phone.replace(/\s/g, '')}`} className="flex gap-2"><Phone size={16} className="shrink-0" />{s.phone}</a>}
+          {s.email && <a href={`mailto:${s.email}`} className="flex gap-2"><Mail size={16} className="shrink-0" />{s.email}</a>}
+          {s.hours && <span className="flex gap-2"><Clock size={16} className="shrink-0" />{s.hours}</span>}
+        </FooterCol>
+      </div>
+      <div className="border-t border-white/10 py-4 text-center text-xs text-brand-300">
+        © {new Date().getFullYear()} {s.name}. All rights reserved. · <Link to="/admin/login" className="underline-offset-2 hover:underline">Admin</Link>
+      </div>
+    </footer>
+  )
+}
+
+const FooterCol = ({ title, children }) => (
+  <div>
+    <h4 className="mb-3 text-sm font-semibold uppercase tracking-wider text-white">{title}</h4>
+    <div className="flex flex-col gap-2 text-sm text-brand-200 [&_a:hover]:text-white">{children}</div>
+  </div>
+)

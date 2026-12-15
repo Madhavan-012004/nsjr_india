@@ -1,0 +1,50 @@
+import { DEFAULT_SETTINGS } from '../data/seed.js'
+
+/** Replaces the first build's default admin login in already-saved data. */
+function migrateAdmin(db) {
+  const admin = db.settings?.admin
+  if (admin?.email !== 'admin@nsjrindia.local') return db
+  const { email, passwordHash } = DEFAULT_SETTINGS.admin
+  return { ...db, settings: { ...db.settings, admin: { ...admin, email, passwordHash } } }
+}
+
+/**
+ * Upgrades data saved by the first build (version 1): removes the built-in sample
+ * records and keeps anything that was added or uploaded by hand.
+ */
+const SAMPLE_PRODUCT = /^p0(0[1-9]|1\d|2[0-4])$/
+const SAMPLE_USERS = ['u-priya', 'u-karthik', 'u-divya']
+const SAMPLE_CAMPAIGNS = ['cmp-xmas', 'cmp-pongal', 'cmp-diwali', 'cmp-ayudha']
+const SAMPLE_COUPONS = ['c1', 'c2', 'c3', 'c4']
+const SAMPLE_STORE = {
+  phone: '+91 98765 43210', whatsapp: '+91 98765 43210', email: 'support@nsjrindia.com',
+  address: 'No. 1, Main Road, Tiruppur, Tamil Nadu – 641601', hours: 'Mon – Sat, 10:00 AM – 7:00 PM',
+}
+
+export function migrateDb(saved) {
+  const db = migrateAdmin(saved)
+  if (db.version !== 1) return db
+  const products = db.products.filter((p) => !SAMPLE_PRODUCT.test(p.id) || p.images?.length)
+  const users = db.users.filter((u) => !SAMPLE_USERS.includes(u.id))
+  const orders = db.orders.filter((o) => !SAMPLE_USERS.includes(o.userId))
+  const reviews = (db.reviews || []).filter((r) => !SAMPLE_USERS.includes(r.userId) && products.some((p) => p.id === r.productId))
+  const store = { ...db.settings.store }
+  Object.entries(SAMPLE_STORE).forEach(([k, v]) => { if (store[k] === v) store[k] = '' })
+  const kept = new Set([...products, ...users, ...orders].map((x) => x.id))
+  return {
+    ...db,
+    version: 2,
+    products: products.map((p) => {
+      const mine = reviews.filter((r) => r.productId === p.id)
+      return { ...p, reviewCount: mine.length, rating: mine.length ? mine.reduce((a, r) => a + r.rating, 0) / mine.length : 0 }
+    }),
+    users,
+    orders,
+    reviews,
+    campaigns: db.campaigns.filter((c) => !SAMPLE_CAMPAIGNS.includes(c.id) || c.imageDesktop || c.imageMobile),
+    coupons: db.coupons.filter((c) => !SAMPLE_COUPONS.includes(c.id)),
+    notifications: db.notifications.filter((n) => !['n1', 'n2', 'n3'].includes(n.id) && (n.type === 'stock' ? false : kept.has(n.link?.split('/').pop()))),
+    settings: { ...db.settings, store },
+    counters: orders.length ? db.counters : { order: 1000, invoice: 0 },
+  }
+}
