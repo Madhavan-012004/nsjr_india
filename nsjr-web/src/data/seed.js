@@ -2,7 +2,7 @@
 // Everything is entered from the Super Admin Panel.
 import { hashPassword } from '../lib/hash.js'
 
-export const DB_VERSION = 3
+export const DB_VERSION = 4
 
 export const COLOR_PALETTE = [
   { name: 'Black', hex: '#1f2937' },
@@ -81,6 +81,7 @@ export const DEFAULT_SETTINGS = {
     address: '',
     hours: '',
     gstin: '',
+    state: 'Tamil Nadu',
     instagram: '',
     facebook: '',
   },
@@ -104,7 +105,12 @@ export const DEFAULT_SETTINGS = {
   inventory: { lowStock: 5, outOfStock: 'show', maxImages: 8 },
   campaigns: { singleActive: true },
   payment: { gateway: 'Razorpay', mode: 'test', keyId: '' },
-  invoice: { prefix: 'INV', note: 'All prices are inclusive of GST. This is a computer-generated invoice.' },
+  // GST is optional. When `enabled` is false the shop works as a plain shop with no tax anywhere.
+  // priceMode: are the prices typed in Admin → Products "inclusive" of GST or "exclusive" (GST added on top)?
+  gst: { enabled: false, rate: 5, priceMode: 'inclusive', billFormat: 'inclusive', showHsn: false },
+  // Custom product artwork per design (vest, briefs, bra...) – see Admin → Image Customizer
+  artStyles: {},
+  invoice: { prefix: 'INV', note: 'This is a computer-generated invoice.' },
   admin: { name: 'Super Admin', email: 'admin.nsjr@gmail.com', passwordHash: hashPassword('admin123') },
 }
 

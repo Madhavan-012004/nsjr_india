@@ -1,3 +1,4 @@
+import { useT } from '../../lib/i18n.jsx'
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Heart, Share2, ShoppingBag, Ruler, Truck, RotateCcw, ShieldCheck, ChevronDown, PackageX, Star, Zap } from 'lucide-react'
@@ -7,7 +8,7 @@ import { useWishlistToggle } from '../../lib/useWishlistToggle.js'
 import { ProductImage } from '../../components/ProductArt.jsx'
 import ProductCard from '../../components/ProductCard.jsx'
 import { Button, Price, Rating, Sheet, EmptyState, Input, Textarea, QtyStepper, SectionTitle, cx } from '../../components/ui.jsx'
-import { effPrice, variantStock, totalStock, colorStock } from '../../lib/pricing.js'
+import { effPrice, variantStock, totalStock, colorStock, gstRateOf } from '../../lib/pricing.js'
 import { fmtDate } from '../../lib/format.js'
 
 const SIZE_CHART = [
@@ -16,6 +17,7 @@ const SIZE_CHART = [
 ]
 
 export default function ProductDetails() {
+  const tr = useT()
   const { id } = useParams()
   const nav = useNavigate()
   const { db, visibleProducts, session, cartCount, addToCart } = useStore()
@@ -39,7 +41,7 @@ export default function ProductDetails() {
   )
 
   if (!product) {
-    return <EmptyState icon={PackageX} title="Product not available" text="It may have been removed or is out of stock." action={<Button as={Link} to="/">Go to Home</Button>} />
+    return <EmptyState icon={PackageX} title={tr('Product not available')} text="It may have been removed or is out of stock." action={<Button as={Link} to="/">{tr('Go to Home')}</Button>} />
   }
 
   const colorObj = product.colors.find((c) => c.name === color) || product.colors[0]
@@ -49,7 +51,7 @@ export default function ProductDetails() {
   const low = db.settings.inventory.lowStock
   // Photos of the chosen colour; if that colour has none, the general product photos
   const colorPhotos = product.colorImages?.[colorObj.name]
-  const images = colorPhotos?.length ? colorPhotos : product.images?.length ? product.images : [null]
+  const images = colorPhotos?.length ? colorPhotos : product.images?.length && !product.useDesign ? product.images : [null]
 
   const add = (buyNow) => {
     if (!size) {
@@ -97,10 +99,10 @@ export default function ProductDetails() {
           )}
           {/* floating mobile actions */}
           <div className="absolute inset-x-0 top-0 flex justify-between p-3 md:hidden">
-            <RoundBtn label="Go back" onClick={() => (window.history.length > 1 ? nav(-1) : nav('/'))}><ArrowLeft size={20} /></RoundBtn>
+            <RoundBtn label={tr('Go back')} onClick={() => (window.history.length > 1 ? nav(-1) : nav('/'))}><ArrowLeft size={20} /></RoundBtn>
             <div className="flex gap-2">
-              <RoundBtn label="Share" onClick={share}><Share2 size={18} /></RoundBtn>
-              <RoundBtn label="Cart" onClick={() => nav('/cart')}>
+              <RoundBtn label={tr('Share')} onClick={share}><Share2 size={18} /></RoundBtn>
+              <RoundBtn label={tr('Cart')} onClick={() => nav('/cart')}>
                 <ShoppingBag size={18} />
                 {cartCount > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">{cartCount}</span>}
               </RoundBtn>
@@ -113,7 +115,7 @@ export default function ProductDetails() {
           <div className="text-xs font-semibold uppercase tracking-wider text-brand-600">{product.brand}</div>
           <div className="mt-1 flex items-start justify-between gap-3">
             <h1 className="font-display text-2xl font-bold leading-snug text-brand-900 md:text-4xl">{product.name}</h1>
-            <button aria-label="Wishlist" onClick={() => wishlist(product.id)}
+            <button aria-label={tr('Wishlist')} onClick={() => wishlist(product.id)}
               className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200 md:flex">
               <Heart size={20} className={wished ? 'fill-rose-500 text-rose-500' : ''} />
             </button>
@@ -121,20 +123,24 @@ export default function ProductDetails() {
           {product.reviewCount > 0 && <Rating value={product.rating} count={`${product.reviewCount} ratings`} className="mt-2" />}
           <div className="mt-4 rounded-2xl bg-white p-4 ring-1 ring-slate-200/70">
             <Price price={effPrice(product)} mrp={product.mrp} size="lg" />
-            <p className="mt-1 text-xs text-slate-500">Inclusive of all taxes</p>
+            {db.settings.gst?.enabled && (
+              <p className="mt-1 text-xs text-slate-500">
+                {db.settings.gst.priceMode === 'exclusive' ? `${tr('Plus GST')} (${gstRateOf(product, db.settings)}%)` : tr('Inclusive of all taxes')}
+              </p>
+            )}
             {product.offerPrice && <p className="mt-2 inline-flex items-center gap-1 rounded-lg bg-gold-300/40 px-2 py-1 text-xs font-semibold text-gold-600"><Zap size={13} /> Limited period offer price</p>}
           </div>
 
           {product.fabric && (
             <div className="mt-5 text-sm">
-              <span className="font-semibold text-slate-900">Material: </span>
+              <span className="font-semibold text-slate-900">{tr('Material: ')}</span>
               <span className="text-slate-600">{product.fabric}{product.material && product.material !== product.fabric ? ` · ${product.material}` : ''}</span>
             </div>
           )}
 
           {/* Colours */}
           <div className="mt-5">
-            <h3 className="text-sm font-semibold text-slate-900">Colour: <span className="font-normal text-slate-600">{color}</span></h3>
+            <h3 className="text-sm font-semibold text-slate-900">{tr('Colour: ')}<span className="font-normal text-slate-600">{color}</span></h3>
             <div className="mt-2.5 flex flex-wrap gap-3">
               {product.colors.map((c) => {
                 const none = colorStock(product, c.name) <= 0
@@ -172,12 +178,12 @@ export default function ProductDetails() {
               })}
             </div>
             {!out && avail > 0 && avail <= low && <p className="mt-4 text-sm font-medium text-amber-700">Hurry! Only {avail} left in stock</p>}
-            {out && <p className="mt-4 text-sm font-semibold text-rose-600">This product is currently out of stock</p>}
+            {out && <p className="mt-4 text-sm font-semibold text-rose-600">{tr('This product is currently out of stock')}</p>}
           </div>
 
           {size && avail > 0 && (
             <div className="mt-5 flex items-center gap-3">
-              <span className="text-sm font-semibold text-slate-900">Quantity</span>
+              <span className="text-sm font-semibold text-slate-900">{tr('Quantity')}</span>
               <QtyStepper value={qty} onChange={setQty} max={Math.min(avail, 10)} />
             </div>
           )}
@@ -185,13 +191,13 @@ export default function ProductDetails() {
           {/* Desktop buttons */}
           <div className="mt-6 hidden gap-3 md:flex">
             <Button size="lg" variant="outline" className="flex-1" disabled={out} onClick={() => add(false)}><ShoppingBag size={18} /> Add to Cart</Button>
-            <Button size="lg" className="flex-1" disabled={out} onClick={() => add(true)}>Buy Now</Button>
+            <Button size="lg" className="flex-1" disabled={out} onClick={() => add(true)}>{tr('Buy Now')}</Button>
           </div>
 
           <DeliveryCheck settings={db.settings} />
 
           <div className="mt-5 divide-y divide-slate-200 rounded-2xl bg-white ring-1 ring-slate-200/70">
-            <Accordion title="Product Details" defaultOpen>
+            <Accordion title={tr('Product Details')} defaultOpen>
               <p className="text-sm leading-6 text-slate-600">{product.description}</p>
               <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                 {[['Material', product.fabric], ['Material details', product.material !== product.fabric && product.material], ['Pattern', product.pattern], ['Fit', product.fit], ['Sleeve', product.sleeve], ['Neck', product.neck], ['Occasion', product.occasion], ['SKU', product.sku]]
@@ -202,17 +208,17 @@ export default function ProductDetails() {
               </dl>
             </Accordion>
             {product.features?.length > 0 && (
-              <Accordion title="Features">
+              <Accordion title={tr('Features')}>
                 <ul className="list-inside list-disc space-y-1 text-sm text-slate-600">{product.features.map((f) => <li key={f}>{f}</li>)}</ul>
               </Accordion>
             )}
-            <Accordion title="Care Instructions"><p className="text-sm text-slate-600">{product.care}</p></Accordion>
+            <Accordion title={tr('Care Instructions')}><p className="text-sm text-slate-600">{product.care}</p></Accordion>
           </div>
 
           <div className="mt-5 grid grid-cols-3 gap-2 text-center text-[11px] font-medium text-slate-600">
             <span className="flex flex-col items-center gap-1 rounded-xl bg-white p-3 ring-1 ring-slate-200/70"><RotateCcw size={18} className="text-brand-600" />{db.settings.shipping.returnDays}-day returns</span>
             <span className="flex flex-col items-center gap-1 rounded-xl bg-white p-3 ring-1 ring-slate-200/70"><Truck size={18} className="text-brand-600" />Free above ₹{db.settings.shipping.freeAbove}</span>
-            <span className="flex flex-col items-center gap-1 rounded-xl bg-white p-3 ring-1 ring-slate-200/70"><ShieldCheck size={18} className="text-brand-600" />Secure payment</span>
+            <span className="flex flex-col items-center gap-1 rounded-xl bg-white p-3 ring-1 ring-slate-200/70"><ShieldCheck size={18} className="text-brand-600" />{tr('Secure payment')}</span>
           </div>
 
           <Reviews product={product} />
@@ -221,7 +227,7 @@ export default function ProductDetails() {
 
       {similar.length > 0 && (
         <section className="mt-10 px-4 md:px-0">
-          <SectionTitle title="You may also like" />
+          <SectionTitle title={tr('You may also like')} />
           <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-4 md:gap-5 md:px-0">
             {similar.map((p) => <ProductCard key={p.id} product={p} className="w-[44%] shrink-0 md:w-auto" />)}
           </div>
@@ -231,19 +237,19 @@ export default function ProductDetails() {
       {/* Mobile sticky action bar */}
       <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white backdrop-blur md:hidden">
         <div className="flex gap-2 p-3">
-          <button aria-label="Wishlist" onClick={() => wishlist(product.id)}
+          <button aria-label={tr('Wishlist')} onClick={() => wishlist(product.id)}
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200">
             <Heart size={20} className={wished ? 'fill-rose-500 text-rose-500' : 'text-slate-700'} />
           </button>
-          <Button size="lg" variant="outline" className="flex-1" disabled={out} onClick={() => add(false)}>Add to Cart</Button>
-          <Button size="lg" className="flex-1" disabled={out} onClick={() => add(true)}>Buy Now</Button>
+          <Button size="lg" variant="outline" className="flex-1" disabled={out} onClick={() => add(false)}>{tr('Add to Cart')}</Button>
+          <Button size="lg" className="flex-1" disabled={out} onClick={() => add(true)}>{tr('Buy Now')}</Button>
         </div>
       </div>
       <div className="h-20 md:hidden" />
 
-      <Sheet open={chart} onClose={() => setChart(false)} title="Size Chart (inches)">
+      <Sheet open={chart} onClose={() => setChart(false)} title={tr('Size Chart (inches)')}>
         <table className="w-full text-center text-sm">
-          <thead><tr className="bg-brand-50 text-brand-900"><th className="rounded-l-lg py-2">Size</th><th>Chest</th><th>Waist</th><th className="rounded-r-lg">Length</th></tr></thead>
+          <thead><tr className="bg-brand-50 text-brand-900"><th className="rounded-l-lg py-2">{tr('Size')}</th><th>{tr('Chest')}</th><th>{tr('Waist')}</th><th className="rounded-r-lg">{tr('Length')}</th></tr></thead>
           <tbody>
             {SIZE_CHART.filter((r) => product.sizes.includes(r[0])).concat(product.sizes.every((s) => !SIZE_CHART.some((r) => r[0] === s)) ? product.sizes.map((s) => [s, '—', '—', '—']) : []).map((r) => (
               <tr key={r[0]} className="border-b border-slate-100">{r.map((c, i) => <td key={i} className={cx('py-2.5', i === 0 && 'font-semibold')}>{c}</td>)}</tr>
@@ -261,6 +267,7 @@ const RoundBtn = ({ label, children, ...p }) => (
 )
 
 function Accordion({ title, children, defaultOpen }) {
+  const tr = useT()
   const [open, setOpen] = useState(!!defaultOpen)
   return (
     <div>
@@ -273,6 +280,7 @@ function Accordion({ title, children, defaultOpen }) {
 }
 
 function DeliveryCheck({ settings }) {
+  const tr = useT()
   const [pin, setPin] = useState('')
   const [msg, setMsg] = useState(null)
   const check = (e) => {
@@ -287,8 +295,8 @@ function DeliveryCheck({ settings }) {
     <form onSubmit={check} className="mt-6">
       <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-900"><Truck size={16} /> Check delivery</h3>
       <div className="flex gap-2">
-        <Input inputMode="numeric" maxLength={6} placeholder="Enter PIN code" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
-        <Button type="submit" variant="soft">Check</Button>
+        <Input inputMode="numeric" maxLength={6} placeholder={tr('Enter PIN code')} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
+        <Button type="submit" variant="soft">{tr('Check')}</Button>
       </div>
       {msg && <p className={cx('mt-2 text-sm', msg.ok ? 'text-emerald-700' : 'text-rose-600')}>{msg.text}</p>}
     </form>
@@ -296,6 +304,7 @@ function DeliveryCheck({ settings }) {
 }
 
 function Reviews({ product }) {
+  const tr = useT()
   const { db, user, addReview } = useStore()
   const { toast } = useToast()
   const list = (db.reviews || []).filter((r) => r.productId === product.id)
@@ -313,10 +322,10 @@ function Reviews({ product }) {
   return (
     <section className="mt-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-bold text-slate-900">Customer Reviews</h3>
-        {user ? <Button size="sm" variant="soft" onClick={() => setOpen(true)}>Write a review</Button> : <Link to="/login" className="text-sm font-semibold text-brand-600">Login to review</Link>}
+        <h3 className="text-base font-bold text-slate-900">{tr('Customer Reviews')}</h3>
+        {user ? <Button size="sm" variant="soft" onClick={() => setOpen(true)}>{tr('Write a review')}</Button> : <Link to="/login" className="text-sm font-semibold text-brand-600">{tr('Login to review')}</Link>}
       </div>
-      {list.length === 0 ? <p className="mt-3 text-sm text-slate-500">No reviews yet. Be the first to review this product.</p> : (
+      {list.length === 0 ? <p className="mt-3 text-sm text-slate-500">{tr('No reviews yet. Be the first to review this product.')}</p> : (
       <div className="mt-3 flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-slate-200/70">
         <div className="text-3xl font-bold text-slate-900">{product.rating.toFixed(1)}</div>
         <div>
@@ -337,7 +346,7 @@ function Reviews({ product }) {
           </div>
         ))}
       </div>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Write a review" footer={<Button block onClick={submit}>Submit review</Button>}>
+      <Sheet open={open} onClose={() => setOpen(false)} title={tr('Write a review')} footer={<Button block onClick={submit}>{tr('Submit review')}</Button>}>
         <div className="flex justify-center gap-2 py-2">
           {[1, 2, 3, 4, 5].map((i) => (
             <button key={i} type="button" aria-label={`${i} star`} onClick={() => setRating(i)} className="text-gold-500">

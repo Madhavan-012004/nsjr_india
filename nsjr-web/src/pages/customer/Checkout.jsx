@@ -1,3 +1,4 @@
+import { useT } from '../../lib/i18n.jsx'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { MapPin, Plus, Ticket, CreditCard, Banknote, Check, X, ShieldCheck } from 'lucide-react'
@@ -10,6 +11,7 @@ import { computeTotals, couponCheck, effPrice } from '../../lib/pricing.js'
 import { inr } from '../../lib/format.js'
 
 export default function Checkout() {
+  const tr = useT()
   const { db, user, cartLines, saveAddress, findCoupon, createOrder } = useStore()
   const { toast } = useToast()
   const nav = useNavigate()
@@ -49,7 +51,7 @@ export default function Checkout() {
 
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Checkout" />
+      <PageHeader title={tr('Checkout')} />
       <Steps />
       <div className="lg:grid lg:grid-cols-[1fr_380px] lg:gap-8">
         <div className="space-y-4">
@@ -142,13 +144,14 @@ export default function Checkout() {
 
         <aside className="mt-4 lg:mt-0">
           <div className="space-y-2.5 rounded-2xl bg-white p-4 text-sm ring-1 ring-slate-200/70 lg:sticky lg:top-32">
-            <h3 className="font-semibold text-slate-900">Price Details</h3>
-            <Row label="Total MRP" value={inr(t.mrpTotal)} />
-            <Row label="Discount on MRP" value={'− ' + inr(t.productSavings)} green />
+            <h3 className="font-semibold text-slate-900">{tr('Price Details')}</h3>
+            <Row label={tr('Total MRP')} value={inr(t.mrpTotal)} />
+            <Row label={tr('Discount on MRP')} value={'− ' + inr(t.productSavings)} green />
             {coupon && t.couponOff > 0 && <Row label={`Coupon (${coupon.code})`} value={'− ' + inr(t.couponOff)} green />}
-            <Row label="Shipping" value={t.shipping ? inr(t.shipping) : 'FREE'} green={!t.shipping} />
-            {t.codCharge > 0 && <Row label="COD charge" value={inr(t.codCharge)} />}
-            <div className="flex justify-between border-t border-dashed border-slate-200 pt-2.5 text-base font-bold text-slate-900"><span>Amount Payable</span><span>{inr(t.total)}</span></div>
+            <Row label={tr('Shipping')} value={t.shipping ? inr(t.shipping) : tr('FREE')} green={!t.shipping} />
+            {t.codCharge > 0 && <Row label={tr('COD charge')} value={inr(t.codCharge)} />}
+            {t.gst && <Row label={t.gst.mode === 'exclusive' ? 'GST (added)' : 'GST (included)'} value={inr(t.gst.amount)} />}
+            <div className="flex justify-between border-t border-dashed border-slate-200 pt-2.5 text-base font-bold text-slate-900"><span>{tr('Amount Payable')}</span><span>{inr(t.total)}</span></div>
             <p className="flex items-center gap-1.5 text-xs text-slate-500"><ShieldCheck size={14} className="text-emerald-600" /> Safe & secure payments</p>
             <div className="hidden lg:block"><Button block size="lg" disabled={placing} onClick={place}>{method === 'cod' ? 'Place Order' : `Pay ${inr(t.total)}`}</Button></div>
           </div>

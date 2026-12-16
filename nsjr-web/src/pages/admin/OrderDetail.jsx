@@ -84,6 +84,7 @@ export default function OrderDetail() {
             {o.couponOff > 0 && <Row k={`Coupon ${o.couponCode}`} v={'− ' + inr(o.couponOff)} />}
             <Row k="Shipping" v={o.shipping ? inr(o.shipping) : 'Free'} />
             {o.codCharge > 0 && <Row k="COD charge" v={inr(o.codCharge)} />}
+            {o.gst && <Row k={o.gst.mode === 'exclusive' ? 'GST (added)' : 'GST (included)'} v={inr(o.gst.amount)} />}
             <div className="flex justify-between pt-1 text-base font-bold text-slate-900"><span>Total</span><span>{inr(o.total)}</span></div>
           </div>
         </Panel>

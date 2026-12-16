@@ -9,7 +9,7 @@ import StockEditor from '../../components/StockEditor.jsx'
 import ProductArt from '../../components/ProductArt.jsx'
 import { Button, Field, Input, Select, Textarea, Toggle, EmptyState, cx } from '../../components/ui.jsx'
 import { COLOR_PALETTE, SIZE_SETS, ATTRIBUTE_OPTIONS, ART_TYPES } from '../../data/seed.js'
-import { stockKey } from '../../lib/pricing.js'
+import { stockKey, gstOn, gstBreakup } from '../../lib/pricing.js'
 import { compressImage } from '../../lib/image.js'
 import { inr } from '../../lib/format.js'
 
@@ -17,7 +17,7 @@ const blank = (categoryId) => ({
   name: '', sku: '', categoryId, collections: [], subcategory: '', gender: 'Men', art: 'vest',
   shortDesc: '', description: '', features: [], fabric: 'Cotton', material: '', pattern: 'Solid', fit: 'Regular Fit',
   sleeve: '', neck: '', occasion: 'Daily Wear', brand: 'NSJR INDIA', care: 'Machine wash cold, dry in shade',
-  mrp: '', price: '', offerPrice: '', costPrice: '', colors: [], sizes: [], stock: {}, images: [], colorImages: {},
+  mrp: '', price: '', offerPrice: '', costPrice: '', gstRate: '', hsn: '', useDesign: false, colors: [], sizes: [], stock: {}, images: [], colorImages: {},
   featured: false, active: true, rating: 0, reviewCount: 0,
 })
 
@@ -25,6 +25,8 @@ export default function ProductForm() {
   const { id } = useParams()
   const nav = useNavigate()
   const { db, categories, saveProduct } = useStore()
+  const gstEnabled = gstOn(db.settings)
+  const gstMode = db.settings.gst?.priceMode === 'exclusive' ? 'exclusive' : 'inclusive'
   const { toast } = useToast()
   const existing = id ? db.products.find((p) => p.id === id) : null
   const [p, setP] = useState(() => (existing ? { colorImages: {}, ...existing, material: existing.material === existing.fabric ? '' : existing.material || '', offerPrice: existing.offerPrice || '', features: existing.features || [] } : blank(categories[0]?.id)))
@@ -42,7 +44,11 @@ export default function ProductForm() {
   const cat = categories.find((c) => c.id === p.categoryId)
   const eff = Number(p.offerPrice) > 0 && Number(p.offerPrice) < Number(p.price) ? Number(p.offerPrice) : Number(p.price)
   const disc = Number(p.mrp) > eff && eff > 0 ? Math.round(((p.mrp - eff) / p.mrp) * 100) : 0
-  const profit = eff - Number(p.costPrice || 0)
+  const gstRate = p.gstRate !== '' && p.gstRate != null ? Number(p.gstRate) : Number(db.settings.gst?.rate || 0)
+  const split = (v) => gstBreakup(v, gstRate, gstMode)
+  const both = (v, fallback) => (gstEnabled && Number(v) > 0 ? `Without GST ${inr(split(v).excl)} · With GST ${inr(split(v).incl)}` : fallback)
+  // With GST on, profit is measured on the price without GST, because the tax is not the shop's money
+  const profit = gstEnabled ? split(eff).excl - split(p.costPrice || 0).excl : eff - Number(p.costPrice || 0)
   const total = useMemo(() => p.sizes.reduce((a, s) => a + p.colors.reduce((b, c) => b + Number(p.stock[stockKey(s, c.name)] || 0), 0), 0), [p.sizes, p.colors, p.stock])
 
   if (id && !existing) return <EmptyState title="Product not found" action={<Button onClick={() => nav('/admin/products')}>Back to products</Button>} />
@@ -108,7 +114,7 @@ export default function ProductForm() {
     // drop photos of colours that are no longer selected
     const colorImages = Object.fromEntries(p.colors.filter((c) => colorPhotos(c.name).length).map((c) => [c.name, colorPhotos(c.name)]))
     const r = saveProduct({
-      ...p, name: p.name.trim(), stock, colorImages, mrp: Number(p.mrp), price: Number(p.price), costPrice: Number(p.costPrice || 0),
+      ...p, name: p.name.trim(), stock, colorImages, mrp: Number(p.mrp), price: Number(p.price), costPrice: Number(p.costPrice || 0), gstRate: p.gstRate === '' || p.gstRate == null ? '' : Number(p.gstRate),
       offerPrice: Number(p.offerPrice) > 0 ? Number(p.offerPrice) : null, material: p.material.trim(),
       features: p.features.map((f) => f.trim()).filter(Boolean), collections: p.collections.filter((c) => c !== p.categoryId),
     })
@@ -172,15 +178,22 @@ export default function ProductForm() {
 
           <Panel title="Pricing">
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              <Field label="Cost price (₹)" hint="Visible only to admin"><Input type="number" inputMode="decimal" min="0" value={p.costPrice} onChange={(e) => set('costPrice', e.target.value)} /></Field>
-              <Field label="MRP (₹)" required error={errors.mrp}><Input type="number" inputMode="decimal" min="0" value={p.mrp} onChange={(e) => set('mrp', e.target.value)} /></Field>
-              <Field label="Selling price (₹)" required error={errors.price}><Input type="number" inputMode="decimal" min="0" value={p.price} onChange={(e) => set('price', e.target.value)} /></Field>
-              <Field label="Offer price (₹)" error={errors.offerPrice} hint="Optional, temporary"><Input type="number" inputMode="decimal" min="0" value={p.offerPrice} onChange={(e) => set('offerPrice', e.target.value)} /></Field>
+              <Field label={`Cost price (₹)${gstEnabled ? (gstMode === 'inclusive' ? ' – with GST' : ' – without GST') : ''}`} hint={both(p.costPrice, 'Visible only to admin')}><Input type="number" inputMode="decimal" min="0" value={p.costPrice} onChange={(e) => set('costPrice', e.target.value)} /></Field>
+              <Field label={`MRP (₹)${gstEnabled ? (gstMode === 'inclusive' ? ' – with GST' : ' – without GST') : ''}`} required error={errors.mrp} hint={both(p.mrp)}><Input type="number" inputMode="decimal" min="0" value={p.mrp} onChange={(e) => set('mrp', e.target.value)} /></Field>
+              <Field label={`Selling price (₹)${gstEnabled ? (gstMode === 'inclusive' ? ' – with GST' : ' – without GST') : ''}`} required error={errors.price} hint={both(p.price)}><Input type="number" inputMode="decimal" min="0" value={p.price} onChange={(e) => set('price', e.target.value)} /></Field>
+              <Field label="Offer price (₹)" error={errors.offerPrice} hint={both(p.offerPrice, 'Optional, temporary')}><Input type="number" inputMode="decimal" min="0" value={p.offerPrice} onChange={(e) => set('offerPrice', e.target.value)} /></Field>
+              {gstEnabled && (
+                <>
+                  <Field label="GST rate (%)" hint={`Leave empty to use the default ${db.settings.gst.rate}%`}><Input type="number" inputMode="decimal" min="0" max="100" step="0.5" placeholder={String(db.settings.gst.rate)} value={p.gstRate} onChange={(e) => set('gstRate', e.target.value)} /></Field>
+                  <Field label="HSN code" hint="Optional, shown on invoice"><Input value={p.hsn || ''} onChange={(e) => set('hsn', e.target.value)} /></Field>
+                </>
+              )}
             </div>
-            <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-center text-sm">
-              <div><div className="text-xs text-slate-500">Customer pays</div><div className="font-bold text-slate-900">{eff ? inr(eff) : '—'}</div></div>
+            <div className={cx('mt-4 grid gap-2 rounded-xl bg-slate-50 p-3 text-center text-sm', gstEnabled ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3')}>
+              <div><div className="text-xs text-slate-500">Customer pays</div><div className="font-bold text-slate-900">{eff ? inr(gstEnabled ? split(eff).incl : eff) : '—'}</div></div>
+              {gstEnabled && <div><div className="text-xs text-slate-500">GST ({gstRate}%)</div><div className="font-bold text-slate-900">{eff ? inr(split(eff).tax) : '—'}</div></div>}
               <div><div className="text-xs text-slate-500">Discount</div><div className="font-bold text-emerald-600">{disc}%</div></div>
-              <div><div className="text-xs text-slate-500">Profit / unit</div><div className={cx('font-bold', profit >= 0 ? 'text-slate-900' : 'text-rose-600')}>{eff ? inr(profit) : '—'}</div></div>
+              <div><div className="text-xs text-slate-500">Profit / unit{gstEnabled ? ' (excl. GST)' : ''}</div><div className={cx('font-bold', profit >= 0 ? 'text-slate-900' : 'text-rose-600')}>{eff ? inr(profit) : '—'}</div></div>
             </div>
           </Panel>
 
@@ -282,6 +295,7 @@ export default function ProductForm() {
           <Panel title="Visibility">
             <div className="space-y-3 text-sm">
               <label className="flex items-center justify-between"><span><b className="block text-slate-800">Active</b><span className="text-xs text-slate-500">Show this product in the store</span></span><Toggle checked={p.active} onChange={(v) => set('active', v)} label="Active" /></label>
+              <label className="flex items-center justify-between"><span><b className="block text-slate-800">Colour-changing design</b><span className="text-xs text-slate-500">Show the design set in Image Customizer ({p.art}) in each colour, instead of general photos. Colour photos you upload still win.</span></span><Toggle checked={!!p.useDesign} onChange={(v) => set('useDesign', v)} label="Colour-changing design" /></label>
               <label className="flex items-center justify-between"><span><b className="block text-slate-800">Featured</b><span className="text-xs text-slate-500">Show on the homepage</span></span><Toggle checked={p.featured} onChange={(v) => set('featured', v)} label="Featured" /></label>
             </div>
           </Panel>

@@ -1,3 +1,4 @@
+import { useT } from '../../lib/i18n.jsx'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { User, MapPin, Package, Heart, LogOut, ChevronRight, FileText, Truck, Phone } from 'lucide-react'
 import { useStore } from '../../store/StoreContext.jsx'
@@ -12,6 +13,7 @@ const HELP = [
 ]
 
 export default function Account() {
+  const tr = useT()
   const { user, isAdmin, logout, db, session } = useStore()
   const { toast } = useToast()
   const nav = useNavigate()
@@ -22,14 +24,14 @@ export default function Account() {
       <div className="animate-fade-up mx-auto max-w-3xl py-10">
         <div className="mx-auto max-w-md text-center">
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand-50 text-brand-600"><User size={36} /></div>
-          <h1 className="mt-4 font-display text-3xl font-bold text-brand-900">Welcome to NSJR INDIA</h1>
-          <p className="mt-1 text-sm text-slate-500">Login to view your orders, wishlist and saved addresses.</p>
+          <h1 className="mt-4 font-display text-3xl font-bold text-brand-900">{tr('Welcome to NSJR INDIA')}</h1>
+          <p className="mt-1 text-sm text-slate-500">{tr('Login to view your orders, wishlist and saved addresses.')}</p>
           <div className="mt-6 flex gap-3">
-            <Button as={Link} to="/login" block size="lg">Login</Button>
-            <Button as={Link} to="/signup" variant="outline" block size="lg">Sign up</Button>
+            <Button as={Link} to="/login" block size="lg">{tr('Login')}</Button>
+            <Button as={Link} to="/signup" variant="outline" block size="lg">{tr('Sign up')}</Button>
           </div>
         </div>
-        <Group title="Help & policies" items={HELP} />
+        <Group title={tr('Help & policies')} items={HELP} />
       </div>
     )
   }
@@ -45,7 +47,7 @@ export default function Account() {
 
   return (
     <div className="animate-fade-up">
-      <PageHeader eyebrow="Your account" title="My Account" back={false} />
+      <PageHeader eyebrow="Your account" title={tr('My Account')} back={false} />
       <div className="mx-auto grid max-w-6xl gap-5 pt-2 lg:grid-cols-[320px_1fr] lg:items-start lg:gap-8">
         <aside className="overflow-hidden rounded-3xl border border-ice bg-white lg:sticky lg:top-40">
           <div className="h-20 bg-linear-to-r from-brand-800 to-brand-600" />
@@ -55,9 +57,9 @@ export default function Account() {
             <p className="truncate text-sm text-slate-500">{user.email}</p>
             {user.phone && <p className="text-sm text-slate-500">+91 {user.phone}</p>}
             <div className="mt-5 grid grid-cols-3 divide-x divide-slate-100 border-y border-ice">
-              <Stat to="/orders" n={orders.length} label="Orders" />
-              <Stat to="/wishlist" n={session.wishlist.length} label="Wishlist" />
-              <Stat to="/account/addresses" n={user.addresses.length} label="Addresses" />
+              <Stat to="/orders" n={orders.length} label={tr('Orders')} />
+              <Stat to="/wishlist" n={session.wishlist.length} label={tr('Wishlist')} />
+              <Stat to="/account/addresses" n={user.addresses.length} label={tr('Addresses')} />
             </div>
             <Button variant="outline" block className="mt-5" onClick={() => { logout(); toast('Logged out', 'info'); nav('/') }}>
               <LogOut size={17} /> Logout
@@ -65,8 +67,8 @@ export default function Account() {
           </div>
         </aside>
         <div className="min-w-0 space-y-7">
-          <Group title="My shopping" items={mine} />
-          <Group title="Help & policies" items={HELP} />
+          <Group title={tr('My shopping')} items={mine} />
+          <Group title={tr('Help & policies')} items={HELP} />
         </div>
       </div>
     </div>

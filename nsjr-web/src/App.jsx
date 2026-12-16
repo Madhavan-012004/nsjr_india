@@ -43,6 +43,7 @@ const Invoices = lazy(() => import('./pages/admin/Invoices.jsx'))
 const Notifications = lazy(() => import('./pages/admin/Notifications.jsx'))
 const HelpPages = lazy(() => import('./pages/admin/HelpPages.jsx'))
 const Settings = lazy(() => import('./pages/admin/Settings.jsx'))
+const ImageCustomizer = lazy(() => import('./pages/admin/ImageCustomizer.jsx'))
 
 function RequireUser({ children }) {
   const { user } = useStore()
@@ -104,6 +105,7 @@ export default function App() {
             <Route path="products/new" element={<ProductForm />} />
             <Route path="products/:id" element={<ProductForm />} />
             <Route path="categories" element={<AdminCategories />} />
+            <Route path="customize-images" element={<ImageCustomizer />} />
             <Route path="inventory" element={<Inventory />} />
             <Route path="orders" element={<AdminOrders />} />
             <Route path="orders/:id" element={<AdminOrderDetail />} />

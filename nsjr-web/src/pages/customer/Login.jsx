@@ -1,3 +1,4 @@
+import { useT } from '../../lib/i18n.jsx'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff, ArrowLeft, MailCheck } from 'lucide-react'
@@ -10,6 +11,7 @@ import { api } from '../../lib/api.js'
 const EMPTY = { name: '', email: '', password: '', code: '' }
 
 export default function Login({ mode = 'login' }) {
+  const tr = useT()
   const isSignup = mode === 'signup'
   const { user, isAdmin, signIn, adminLogin } = useStore()
   const { toast } = useToast()
@@ -113,13 +115,13 @@ export default function Login({ mode = 'login' }) {
   return (
     <div className="relative -mx-4 -mb-6 min-h-dvh px-4 md:-mx-8">
       <div className="animate-fade-up relative mx-auto flex max-w-md flex-col py-4 md:py-12">
-        <button onClick={() => (step === 'form' ? nav(-1) : setStep('form'))} aria-label="Go back" className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full hover:bg-slate-100 md:hidden"><ArrowLeft size={20} /></button>
+        <button onClick={() => (step === 'form' ? nav(-1) : setStep('form'))} aria-label={tr('Go back')} className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full hover:bg-slate-100 md:hidden"><ArrowLeft size={20} /></button>
         <div className="mt-2 flex justify-center"><Logo /></div>
         <div className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/70 sm:p-6">
           {step === 'form' && (
             <div className="mb-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-semibold">
-              <Link to={`/login${q}`} replace className={cx('rounded-lg py-2 text-center transition', !isSignup ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-500')}>Login</Link>
-              <Link to={`/signup${q}`} replace className={cx('rounded-lg py-2 text-center transition', isSignup ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-500')}>Sign up</Link>
+              <Link to={`/login${q}`} replace className={cx('rounded-lg py-2 text-center transition', !isSignup ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-500')}>{tr('Login')}</Link>
+              <Link to={`/signup${q}`} replace className={cx('rounded-lg py-2 text-center transition', isSignup ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-500')}>{tr('Sign up')}</Link>
             </div>
           )}
           {codeStep && <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700"><MailCheck size={24} /></div>}
@@ -129,7 +131,7 @@ export default function Login({ mode = 'login' }) {
           {step === 'form' && (
             <>
               <div className="mt-5"><GoogleButton clientId={config.googleClientId} onCredential={(credential) => run('google', { credential }, finish)} /></div>
-              <div className="my-4 flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200" />or use email<span className="h-px flex-1 bg-slate-200" /></div>
+              <div className="my-4 flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200" />{tr('or use email')}<span className="h-px flex-1 bg-slate-200" /></div>
             </>
           )}
 
@@ -138,17 +140,17 @@ export default function Login({ mode = 'login' }) {
           )}
 
           <form onSubmit={submit} className={cx('space-y-4', step !== 'form' && 'mt-5')} noValidate>
-            {step === 'form' && isSignup && <Field label="Full name" error={errors.name}><Input autoComplete="name" value={f.name} onChange={set('name')} /></Field>}
-            {(step === 'form' || step === 'forgot') && <Field label="Email address" error={errors.email}><Input type="email" inputMode="email" autoComplete="email" value={f.email} onChange={set('email')} /></Field>}
+            {step === 'form' && isSignup && <Field label={tr('Full name')} error={errors.name}><Input autoComplete="name" value={f.name} onChange={set('name')} /></Field>}
+            {(step === 'form' || step === 'forgot') && <Field label={tr('Email address')} error={errors.email}><Input type="email" inputMode="email" autoComplete="email" value={f.email} onChange={set('email')} /></Field>}
             {codeStep && (
-              <Field label="Verification code" error={errors.code}>
+              <Field label={tr('Verification code')} error={errors.code}>
                 <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={f.code} onChange={(e) => set('code')({ target: { value: e.target.value.replace(/\D/g, '') } })} className="text-center text-xl font-bold tracking-[0.5em]" autoFocus />
               </Field>
             )}
             {step === 'form' && passwordField('Password', isSignup ? 'new-password' : 'current-password')}
             {step === 'reset' && passwordField('New password', 'new-password')}
             {step === 'form' && !isSignup && (
-              <div className="-mt-2 text-right"><button type="button" onClick={() => { setStep('forgot'); setErrors({}); setFormError('') }} className="text-sm font-semibold text-brand-600">Forgot password?</button></div>
+              <div className="-mt-2 text-right"><button type="button" onClick={() => { setStep('forgot'); setErrors({}); setFormError('') }} className="text-sm font-semibold text-brand-600">{tr('Forgot password?')}</button></div>
             )}
             {formError && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{formError}</p>}
             <Button type="submit" block size="lg" disabled={busy}>
@@ -158,13 +160,13 @@ export default function Login({ mode = 'login' }) {
 
           {codeStep && (
             <div className="mt-4 flex justify-between text-sm">
-              <button type="button" onClick={() => setStep('form')} className="font-medium text-slate-500">Change email</button>
+              <button type="button" onClick={() => setStep('form')} className="font-medium text-slate-500">{tr('Change email')}</button>
               <button type="button" disabled={wait > 0 || busy} onClick={resend} className="font-semibold text-brand-600 disabled:text-slate-400">{wait > 0 ? `Resend in ${wait}s` : 'Resend code'}</button>
             </div>
           )}
-          {step === 'forgot' && <button type="button" onClick={() => setStep('form')} className="mt-4 w-full text-sm font-medium text-slate-500">Back to login</button>}
+          {step === 'forgot' && <button type="button" onClick={() => setStep('form')} className="mt-4 w-full text-sm font-medium text-slate-500">{tr('Back to login')}</button>}
         </div>
-        <p className="mt-5 text-center text-xs text-slate-500">By continuing, you agree to our <Link to="/info/terms" className="underline">Terms</Link> and <Link to="/info/privacy" className="underline">Privacy Policy</Link>.</p>
+        <p className="mt-5 text-center text-xs text-slate-500">By continuing, you agree to our <Link to="/info/terms" className="underline">Terms</Link> and <Link to="/info/privacy" className="underline">{tr('Privacy Policy')}</Link>.</p>
       </div>
     </div>
   )

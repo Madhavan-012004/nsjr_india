@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Building2, Truck, Boxes, CreditCard, Receipt, Lock, Database, Download, RotateCcw, Megaphone } from 'lucide-react'
+import { Percent, Building2, Truck, Boxes, CreditCard, Receipt, Lock, Database, Download, RotateCcw, Megaphone } from 'lucide-react'
 import { useStore } from '../../store/StoreContext.jsx'
 import { useToast } from '../../store/ToastContext.jsx'
 import { Panel } from '../../components/admin.jsx'
@@ -52,7 +52,7 @@ export default function Settings() {
     <div className="animate-fade-up space-y-4">
       <Section icon={Building2} title="Company Details" section="store" fields={[
         ['name', 'Business name'], ['tagline', 'Tagline'], ['phone', 'Phone'], ['whatsapp', 'WhatsApp number'],
-        ['email', 'Email', 'email'], ['hours', 'Working hours'], ['gstin', 'GSTIN'], ['instagram', 'Instagram URL'],
+        ['email', 'Email', 'email'], ['hours', 'Working hours'], ['gstin', 'GSTIN'], ['state', 'State (for CGST/SGST or IGST)'], ['instagram', 'Instagram URL'],
         ['address', 'Business address', 'textarea'],
       ]} />
       <Section icon={Truck} title="Shipping & Delivery" section="shipping" fields={[
@@ -75,6 +75,13 @@ export default function Settings() {
       ]} extra={
         <p className="mt-4 flex gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-900"><Lock size={16} className="shrink-0" />The Razorpay <b>Key Secret</b> is never stored in the browser. It will be configured securely on the server during deployment.</p>
       } />
+      <Section icon={Percent} title="GST" section="gst" fields={[
+        ['enabled', 'Enable GST', 'toggle', { hint: 'Off = a normal shop with no tax on prices, carts or invoices' }],
+        ['rate', 'Default GST rate (%)', 'number', { hint: 'Used for every product without its own rate' }],
+        ['priceMode', 'Prices in Products are…', 'select', { options: [['inclusive', 'Including GST (GST is inside the price)'], ['exclusive', 'Excluding GST (GST is added on top)']], hint: 'Decides what the customer pays' }],
+        ['billFormat', 'Invoice layout', 'select', { options: [['inclusive', 'Including GST (rate shown with GST)'], ['exclusive', 'Excluding GST (rate + GST lines)']], hint: 'Customers and you can switch this on each invoice' }],
+        ['showHsn', 'Show HSN code on invoice', 'toggle'],
+      ]} extra={<p className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">Set a different rate for a single product in Products → GST rate. Add your GSTIN and state under Company Details. GST is worked out on the product price after any coupon; shipping and COD charges are not taxed.</p>} />
       <Section icon={Receipt} title="Invoice" section="invoice" fields={[
         ['prefix', 'Invoice number prefix'], ['note', 'Invoice footer note', 'textarea'],
       ]} />

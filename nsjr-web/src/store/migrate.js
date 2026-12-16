@@ -22,7 +22,7 @@ const SAMPLE_STORE = {
 }
 
 export function migrateDb(saved) {
-  return toGarmentsCatalogue(removeSamples(migrateAdmin(saved)))
+  return addGstAndArt(toGarmentsCatalogue(removeSamples(migrateAdmin(saved))))
 }
 
 function removeSamples(db) {
@@ -73,4 +73,23 @@ function toGarmentsCatalogue(db) {
   const { store } = db.settings
   const tagline = store.tagline === 'Clothing & Garments' ? DEFAULT_SETTINGS.store.tagline : store.tagline
   return { ...db, version: 3, products, categories, settings: { ...db.settings, store: { ...store, tagline } } }
+}
+
+/** Version 4: optional GST settings and per-design artwork settings. GST starts switched off. */
+function addGstAndArt(db) {
+  if (db.version !== 3) return db
+  const { settings } = db
+  const note = settings.invoice?.note === 'All prices are inclusive of GST. This is a computer-generated invoice.'
+    ? DEFAULT_SETTINGS.invoice.note : settings.invoice?.note
+  return {
+    ...db,
+    version: 4,
+    settings: {
+      ...settings,
+      store: { state: DEFAULT_SETTINGS.store.state, ...settings.store },
+      gst: settings.gst || DEFAULT_SETTINGS.gst,
+      artStyles: settings.artStyles || {},
+      invoice: { ...settings.invoice, note },
+    },
+  }
 }

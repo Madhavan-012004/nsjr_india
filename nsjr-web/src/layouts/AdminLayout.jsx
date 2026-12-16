@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, Package, Tags, Boxes, ClipboardList, Users, Megaphone, ChartColumn, FileText, Receipt,
-  Bell, Settings, LogOut, CircleHelp, Menu, X, Store,
+  Bell, Palette, Settings, LogOut, CircleHelp, Menu, X, Store,
 } from 'lucide-react'
 import { useStore } from '../store/StoreContext.jsx'
 import { Logo, cx } from '../components/ui.jsx'
@@ -12,6 +12,7 @@ export const ADMIN_NAV = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
+  { to: '/admin/customize-images', label: 'Image Customizer', icon: Palette },
   { to: '/admin/inventory', label: 'Inventory / Stock', icon: Boxes },
   { to: '/admin/orders', label: 'Orders', icon: ClipboardList },
   { to: '/admin/customers', label: 'Customers', icon: Users },

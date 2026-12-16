@@ -54,6 +54,23 @@ export function couponDiscount(coupon, subtotal) {
   return 0
 }
 
+// ---------------------------------------------------------------- GST
+export const gstOn = (settings) => Boolean(settings?.gst?.enabled)
+export const r2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100
+
+/** GST % for a product: its own rate if set, otherwise the store-wide default. */
+export const gstRateOf = (p, settings) =>
+  p?.gstRate !== '' && p?.gstRate != null && Number.isFinite(Number(p.gstRate)) ? Number(p.gstRate) : Number(settings?.gst?.rate || 0)
+
+/** Splits one amount typed by the admin into its with-GST / without-GST values. */
+export function gstBreakup(amount, rate, mode) {
+  const a = Number(amount) || 0
+  const r = Number(rate) || 0
+  const excl = mode === 'inclusive' ? (a * 100) / (100 + r) : a
+  const incl = mode === 'inclusive' ? a : a * (1 + r / 100)
+  return { excl: r2(excl), incl: r2(incl), tax: r2(incl - excl) }
+}
+
 /** Computes all cart totals. lines: [{ product, qty, ... }] */
 export function computeTotals(lines, coupon, settings, paymentMethod = 'online') {
   const mrpTotal = lines.reduce((a, l) => a + l.product.mrp * l.qty, 0)
@@ -72,8 +89,11 @@ export function computeTotals(lines, coupon, settings, paymentMethod = 'online')
   const shipping =
     lines.length === 0 || freeShip || subtotal >= Number(s.freeAbove || 0) ? 0 : Number(s.flatCharge || 0)
   const codCharge = paymentMethod === 'cod' ? Number(s.codCharge || 0) : 0
-  const total = Math.max(0, subtotal - couponOff + shipping + codCharge)
+  const gst = computeGst(lines, subtotal, couponOff, settings)
+  const gstExtra = gst && gst.mode === 'exclusive' ? gst.amount : 0
+  const total = Math.max(0, r2(subtotal - couponOff + gstExtra + shipping + codCharge))
   return {
+    gst,
     mrpTotal,
     subtotal,
     productSavings: mrpTotal - subtotal,
@@ -87,3 +107,35 @@ export function computeTotals(lines, coupon, settings, paymentMethod = 'online')
 }
 
 export const isCampaignLive = (c, now = new Date()) => c.active && inRange(c, now)
+
+/** GST for the cart (null when GST is switched off). Coupon discounts are shared out across the lines. */
+function computeGst(lines, subtotal, couponOff, settings) {
+  if (!gstOn(settings)) return null
+  const mode = settings.gst.priceMode === 'exclusive' ? 'exclusive' : 'inclusive'
+  const rows = {}
+  let netSubtotal = 0
+  let netDiscount = 0
+  lines.forEach((l) => {
+    const rate = gstRateOf(l.product, settings)
+    const amt = effPrice(l.product) * l.qty
+    const share = subtotal ? (couponOff * amt) / subtotal : 0
+    const k = mode === 'inclusive' ? 100 / (100 + rate) : 1
+    const netLine = amt * k
+    const netOff = share * k
+    const tax = mode === 'inclusive' ? (amt - share) * (rate / (100 + rate)) : (amt - share) * (rate / 100)
+    netSubtotal += netLine
+    netDiscount += netOff
+    rows[rate] = rows[rate] || { rate, taxable: 0, tax: 0 }
+    rows[rate].taxable += netLine - netOff
+    rows[rate].tax += tax
+  })
+  const list = Object.values(rows).map((r) => ({ rate: r.rate, taxable: r2(r.taxable), tax: r2(r.tax) })).sort((a, b) => a.rate - b.rate)
+  return {
+    mode,
+    rows: list,
+    netSubtotal: r2(netSubtotal),
+    netDiscount: r2(netDiscount),
+    taxable: r2(list.reduce((a, r) => a + r.taxable, 0)),
+    amount: r2(list.reduce((a, r) => a + r.tax, 0)),
+  }
+}

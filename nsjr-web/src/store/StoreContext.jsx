@@ -9,8 +9,9 @@ import { hashPassword } from '../lib/hash.js'
 import { uid } from '../lib/format.js'
 import { api } from '../lib/api.js'
 import { migrateDb } from './migrate.js'
-import { stockKey, totalStock, variantStock, effPrice, computeTotals, isCampaignLive } from '../lib/pricing.js'
+import { stockKey, totalStock, variantStock, effPrice, computeTotals, isCampaignLive, gstRateOf } from '../lib/pricing.js'
 import { useToast } from './ToastContext.jsx'
+import { ArtStylesCtx } from '../lib/recolor.js'
 
 const DB_KEY = 'nsjr.db.v1'
 const SESSION_KEY = 'nsjr.session.v1'
@@ -281,9 +282,10 @@ export function StoreProvider({ children }) {
     if (!u) return { ok: false, error: 'Please login to continue' }
     const lines = cartLines
     if (!lines.length) return { ok: false, error: 'Your cart is empty' }
+    const t0 = { gst: d.settings.gst?.enabled }
     const items = lines.map((l) => ({
-      productId: l.product.id, name: l.product.name, sku: l.product.sku, art: l.product.art, image: l.product.colorImages?.[l.color]?.[0] || l.product.images?.[0] || '',
-      size: l.size, color: l.color, colorHex: l.colorHex, qty: l.qty, price: effPrice(l.product), mrp: l.product.mrp, costPrice: l.product.costPrice || 0,
+      productId: l.product.id, name: l.product.name, sku: l.product.sku, art: l.product.art, image: l.product.colorImages?.[l.color]?.[0] || (l.product.useDesign ? '' : l.product.images?.[0]) || '',
+      size: l.size, color: l.color, colorHex: l.colorHex, qty: l.qty, price: effPrice(l.product), gstRate: t0.gst ? gstRateOf(l.product, d.settings) : null, hsn: l.product.hsn || '', mrp: l.product.mrp, costPrice: l.product.costPrice || 0,
     }))
     if (!hasStockFor(d, items)) return { ok: false, error: 'Some items are no longer available in the selected quantity. Please review your cart.' }
     const coupon = findCoupon(couponCode)
@@ -293,7 +295,7 @@ export function StoreProvider({ children }) {
     const now = new Date().toISOString()
     const order = {
       id: 'NSJR' + n, invoiceNo: '', userId: u.id, customerName: u.name, customerEmail: u.email, customerPhone: u.phone || address.phone,
-      items, subtotal: t.subtotal, couponCode: appliedCoupon, couponOff: t.couponOff, shipping: t.shipping, codCharge: t.codCharge, total: t.total,
+      items, subtotal: t.subtotal, couponCode: appliedCoupon, couponOff: t.couponOff, shipping: t.shipping, codCharge: t.codCharge, total: t.total, gst: t.gst,
       address, paymentMethod, paymentStatus: paymentMethod === 'cod' ? 'cod' : 'unpaid', transactionId: '',
       status: 'Pending', timeline: [{ status: 'Pending', at: now }], createdAt: now,
     }
@@ -500,7 +502,11 @@ export function StoreProvider({ children }) {
     saveCategory, deleteCategory, moveCategory, saveCampaign, deleteCampaign, saveCoupon, deleteCoupon,
     saveSettings, markNotificationRead, markAllNotificationsRead, clearNotifications, clearAllData,
   }
-  return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>
+  return (
+    <StoreCtx.Provider value={value}>
+      <ArtStylesCtx.Provider value={db.settings.artStyles}>{children}</ArtStylesCtx.Provider>
+    </StoreCtx.Provider>
+  )
 }
 
 export const useStore = () => useContext(StoreCtx)

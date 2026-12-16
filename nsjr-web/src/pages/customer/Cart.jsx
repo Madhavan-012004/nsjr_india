@@ -1,3 +1,4 @@
+import { useT } from '../../lib/i18n.jsx'
 import { Link, useNavigate } from 'react-router-dom'
 import { ShoppingBag, Trash2, Heart, Truck, TriangleAlert } from 'lucide-react'
 import { useStore } from '../../store/StoreContext.jsx'
@@ -8,6 +9,7 @@ import { computeTotals, effPrice } from '../../lib/pricing.js'
 import { inr } from '../../lib/format.js'
 
 export default function Cart() {
+  const tr = useT()
   const { db, cartLines, cartCount, updateCartQty, removeFromCart, toggleWishlist, session, user } = useStore()
   const { toast } = useToast()
   const nav = useNavigate()
@@ -17,8 +19,8 @@ export default function Cart() {
   if (!user) {
     return (
       <>
-        <PageHeader title="My Cart" />
-        <EmptyState icon={ShoppingBag} title="Login to see your cart" text="Your cart is saved to your account, so it's here whenever you come back." action={<Button as={Link} to="/login?next=/cart">Login / Sign up</Button>} />
+        <PageHeader title={tr('My Cart')} />
+        <EmptyState icon={ShoppingBag} title={tr('Login to see your cart')} text="Your cart is saved to your account, so it's here whenever you come back." action={<Button as={Link} to="/login?next=/cart">{tr('Login / Sign up')}</Button>} />
       </>
     )
   }
@@ -26,8 +28,8 @@ export default function Cart() {
   if (!cartLines.length) {
     return (
       <>
-        <PageHeader title="My Cart" />
-        <EmptyState icon={ShoppingBag} title="Your cart is empty" text="Looks like you haven't added anything yet. Explore our latest collections!" action={<Button as={Link} to="/shop/all">Start Shopping</Button>} />
+        <PageHeader title={tr('My Cart')} />
+        <EmptyState icon={ShoppingBag} title={tr('Your cart is empty')} text="Looks like you haven't added anything yet. Explore our latest collections!" action={<Button as={Link} to="/shop/all">{tr('Start Shopping')}</Button>} />
       </>
     )
   }
@@ -40,7 +42,7 @@ export default function Cart() {
 
   return (
     <div className="animate-fade-up">
-      <PageHeader title="My Cart" subtitle={`${cartCount} item${cartCount > 1 ? 's' : ''}`} />
+      <PageHeader title={tr('My Cart')} subtitle={`${cartCount} item${cartCount > 1 ? 's' : ''}`} />
       <div className="lg:grid lg:grid-cols-[1fr_360px] lg:gap-8">
         <div className="space-y-3">
           {t.freeShipGap > 0 ? (
@@ -70,8 +72,8 @@ export default function Cart() {
                 <div className="mt-auto flex items-center justify-between pt-2">
                   <QtyStepper size="sm" value={l.qty} max={Math.max(1, Math.min(l.available, 10))} onChange={(q) => updateCartQty(l.key, q)} />
                   <div className="flex">
-                    <button aria-label="Move to wishlist" onClick={() => moveToWishlist(l)} className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"><Heart size={17} /></button>
-                    <button aria-label="Remove" onClick={() => { removeFromCart(l.key); toast('Removed from cart', 'info') }} className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={17} /></button>
+                    <button aria-label={tr('Move to wishlist')} onClick={() => moveToWishlist(l)} className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"><Heart size={17} /></button>
+                    <button aria-label={tr('Remove')} onClick={() => { removeFromCart(l.key); toast('Removed from cart', 'info') }} className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={17} /></button>
                   </div>
                 </div>
               </div>
@@ -81,14 +83,15 @@ export default function Cart() {
 
         <aside className="mt-5 lg:mt-0">
           <div className="space-y-2.5 rounded-2xl bg-white p-4 text-sm ring-1 ring-slate-200/70 lg:sticky lg:top-32">
-            <h3 className="font-semibold text-slate-900">Price Details</h3>
+            <h3 className="font-semibold text-slate-900">{tr('Price Details')}</h3>
             <Row label={`Price (${cartCount} items)`} value={inr(t.mrpTotal)} />
-            <Row label="Discount" value={'− ' + inr(t.productSavings)} green />
-            <Row label="Shipping" value={t.shipping ? inr(t.shipping) : 'FREE'} green={!t.shipping} />
-            <div className="flex justify-between border-t border-dashed border-slate-200 pt-2.5 text-base font-bold text-slate-900"><span>Total</span><span>{inr(t.total)}</span></div>
+            <Row label={tr('Discount')} value={'− ' + inr(t.productSavings)} green />
+            <Row label={tr('Shipping')} value={t.shipping ? inr(t.shipping) : tr('FREE')} green={!t.shipping} />
+            {t.gst && <Row label={t.gst.mode === 'exclusive' ? 'GST (added)' : 'GST (included)'} value={inr(t.gst.amount)} />}
+            <div className="flex justify-between border-t border-dashed border-slate-200 pt-2.5 text-base font-bold text-slate-900"><span>{tr('Total')}</span><span>{inr(t.total)}</span></div>
             {t.productSavings > 0 && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-center text-xs font-semibold text-emerald-700">You save {inr(t.productSavings)} on this order 🎉</p>}
-            <p className="text-xs text-slate-500">Apply coupons at checkout.</p>
-            <div className="hidden lg:block"><Button block size="lg" disabled={problems.length > 0} onClick={() => nav(user ? '/checkout' : '/login?next=/checkout')}>Proceed to Checkout</Button></div>
+            <p className="text-xs text-slate-500">{tr('Apply coupons at checkout.')}</p>
+            <div className="hidden lg:block"><Button block size="lg" disabled={problems.length > 0} onClick={() => nav(user ? '/checkout' : '/login?next=/checkout')}>{tr('Proceed to Checkout')}</Button></div>
           </div>
         </aside>
       </div>
@@ -100,7 +103,7 @@ export default function Cart() {
             <div className="text-lg font-bold text-slate-900">{inr(t.total)}</div>
             <div className="text-xs text-emerald-600">You save {inr(t.productSavings)}</div>
           </div>
-          <Button size="lg" className="flex-1" disabled={problems.length > 0} onClick={() => nav(user ? '/checkout' : '/login?next=/checkout')}>Checkout</Button>
+          <Button size="lg" className="flex-1" disabled={problems.length > 0} onClick={() => nav(user ? '/checkout' : '/login?next=/checkout')}>{tr('Checkout')}</Button>
         </div>
       </div>
       <div className="h-20 lg:hidden" />

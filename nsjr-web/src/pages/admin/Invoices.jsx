@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Search, Printer, ArrowLeft, Share2, Receipt } from 'lucide-react'
 import { useStore } from '../../store/StoreContext.jsx'
 import { useToast } from '../../store/ToastContext.jsx'
-import Invoice from '../../components/Invoice.jsx'
+import Invoice, { ViewToggle } from '../../components/Invoice.jsx'
 import { Button, Input, PaymentBadge, EmptyState } from '../../components/ui.jsx'
 import { inr, fmtDate } from '../../lib/format.js'
 
@@ -12,6 +12,7 @@ export default function Invoices() {
   const { db } = useStore()
   const { toast } = useToast()
   const [q, setQ] = useState('')
+  const [view, setView] = useState('')
 
   if (id) {
     const o = db.orders.find((x) => x.id === id)
@@ -29,7 +30,8 @@ export default function Invoices() {
           <Button variant="outline" size="sm" onClick={share}><Share2 size={16} /> Share</Button>
           <Button size="sm" onClick={() => { toast('Choose "Save as PDF" to download', 'info'); setTimeout(() => window.print(), 300) }}><Printer size={16} /> Download PDF</Button>
         </div>
-        <Invoice order={o} settings={db.settings} />
+        {o.gst && <div className="no-print"><ViewToggle value={view || db.settings.gst?.billFormat || o.gst.mode} onChange={setView} /></div>}
+        <Invoice order={o} settings={db.settings} view={view || undefined} />
       </div>
     )
   }
