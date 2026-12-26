@@ -81,7 +81,7 @@ export default function ProductDetails() {
   }
 
   const share = async () => {
-    const data = { title: product.name, text: `Check out ${product.name} at EMERME INDIA`, url: window.location.href }
+    const data = { title: product.name, text: `Check out ${product.name} at EMERME`, url: window.location.href }
     try {
       if (navigator.share) await navigator.share(data)
       else { await navigator.clipboard.writeText(data.url); toast('Link copied', 'info') }

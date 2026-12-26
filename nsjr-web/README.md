@@ -1,6 +1,6 @@
-# EMERME INDIA – E-Commerce Web App (local build)
+# EMERME – E-Commerce Web App (local build)
 
-This is the mobile-first, responsive shopping website and Super Admin panel for **EMERME INDIA – Garments & Innerwear**. It is built with **React 19 + Vite + Tailwind CSS 4**.
+This is the mobile-first, responsive shopping website and Super Admin panel for **EMERME – Garments & Innerwear**. It is built with **React 19 + Vite + Tailwind CSS 4**.
 
 The app runs entirely in the browser for now. Data is stored in `localStorage`, and the payment step runs in **test mode**. Deployment, a real backend and the Razorpay integration come next.
 

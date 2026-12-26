@@ -2,7 +2,7 @@
 // Everything is entered from the Super Admin Panel.
 import { ADMIN_EMAIL } from './admin.js'
 
-export const DB_VERSION = 5
+export const DB_VERSION = 6
 
 export const COLOR_PALETTE = [
   { name: 'Black', hex: '#1f2937' },
@@ -73,7 +73,7 @@ export const DEFAULT_CATEGORIES = [
 
 export const DEFAULT_SETTINGS = {
   store: {
-    name: 'EMERME INDIA',
+    name: 'EMERME',
     tagline: 'Garments & Innerwear',
     phone: '',
     whatsapp: '',

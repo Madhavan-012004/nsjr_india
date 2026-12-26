@@ -1,13 +1,13 @@
 /**
  * ============================================================================
- *  EMERME INDIA – E-Commerce Website Setup & Configuration Form
+ *  EMERME – E-Commerce Website Setup & Configuration Form
  *  Google Apps Script – automatic Google Form + response spreadsheet builder
  * ============================================================================
  *
- *  MAIN FUNCTION ............ createEmermeIndiaForm()
- *  UTILITY FUNCTIONS ........ showEmermeIndiaFormLinks()      – print the saved links again
- *                             testEmermeIndiaFormStructure()  – automated structure check
- *                             resetEmermeIndiaFormSetup()     – forget saved IDs (deletes nothing)
+ *  MAIN FUNCTION ............ createEmermeForm()
+ *  UTILITY FUNCTIONS ........ showEmermeFormLinks()      – print the saved links again
+ *                             testEmermeFormStructure()  – automated structure check
+ *                             resetEmermeFormSetup()     – forget saved IDs (deletes nothing)
  *
  *  WHAT IT DOES
  *   1. Creates the Google Form with 20 main sections (+ 9 conditional sub-sections).
@@ -34,14 +34,14 @@
  *  1. CONFIGURATION – edit these values if needed
  * ========================================================================== */
 const CONFIG = {
-  FORM_TITLE: 'EMERME INDIA – E-Commerce Website Setup & Configuration Form',
-  SPREADSHEET_NAME: 'EMERME INDIA – Client Requirements Responses',
+  FORM_TITLE: 'EMERME – E-Commerce Website Setup & Configuration Form',
+  SPREADSHEET_NAME: 'EMERME – Client Requirements Responses',
   RESPONSE_SHEET_NAME: 'Client Responses',
   INFO_SHEET_NAME: 'Form Info',
 
   // Drive organisation (set CREATE_PROJECT_FOLDER to false to leave files in My Drive root)
   CREATE_PROJECT_FOLDER: true,
-  PROJECT_FOLDER_NAME: 'EMERME INDIA – Website Setup',
+  PROJECT_FOLDER_NAME: 'EMERME – Website Setup',
   ASSETS_FOLDER_NAME: 'Client Logo & Brand Assets',
 
   // Duplicate protection: stop if a non-trashed form with the same title already exists
@@ -59,7 +59,7 @@ const CONFIG = {
   BAND_COLOR_2: '#F3EEFB',
 
   CONFIRMATION_MESSAGE:
-    'Thank you! 🙏 Your EMERME INDIA website requirements have been submitted successfully.\n\n' +
+    'Thank you! 🙏 Your EMERME website requirements have been submitted successfully.\n\n' +
     'Our team will review your answers and contact you if anything needs clarification. ' +
     'Remember: products, product images, prices and stock quantities will be added later ' +
     'through your Super Admin Panel.',
@@ -74,7 +74,7 @@ const PROP_KEYS = {
   CREATED_AT: 'NSJR_CREATED_AT',
 };
 
-// Used by testEmermeIndiaFormStructure()
+// Used by testEmermeFormStructure()
 const EXPECTED = {
   PAGE_BREAKS: 28, // Sections 2–20 (19) + 9 conditional sub-sections
   BRANCH_QUESTIONS: 8,
@@ -86,10 +86,10 @@ const NOT_AVAILABLE_TEXT = 'Not Available – Assistance Required';
 /* ============================================================================
  *  2. MAIN FUNCTION
  * ========================================================================== */
-function createEmermeIndiaForm() {
+function createEmermeForm() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) {
-    console.warn('⚠️ Another run of createEmermeIndiaForm() is in progress. Wait for it to finish and try again.');
+    console.warn('⚠️ Another run of createEmermeForm() is in progress. Wait for it to finish and try again.');
     return;
   }
 
@@ -103,7 +103,7 @@ function createEmermeIndiaForm() {
     const existing = getSavedSetup_();
     if (existing) {
       console.warn('⚠️ This script already created the form earlier. No new form was created.');
-      console.warn('   To build a brand-new copy, run resetEmermeIndiaFormSetup() first (nothing is deleted).');
+      console.warn('   To build a brand-new copy, run resetEmermeFormSetup() first (nothing is deleted).');
       printLinks_(existing.form, existing.sheetUrl, existing.folderUrl, existing.assetsUrl);
       return;
     }
@@ -204,7 +204,7 @@ function buildSection01_Business(ctx) {
 
   addShortText_(ctx, 'Business / Company Name', {
     required: true,
-    help: 'Your registered or trading name exactly as it should appear on the website. Example: EMERME INDIA',
+    help: 'Your registered or trading name exactly as it should appear on the website. Example: EMERME',
   });
   addShortText_(ctx, 'Business Tagline', {
     help: 'A short line shown under your logo or on the homepage. Example: "Comfort You Can Wear Every Day"',
@@ -238,7 +238,7 @@ function buildSection01_Business(ctx) {
     help: 'Example: "Maroon and Gold" or color codes such as #6A0DAD.',
   });
   addShortText_(ctx, 'Website Domain', {
-    help: 'Example: www.emermeindia.com. If you have not purchased a domain yet, type "Not Purchased".',
+    help: 'Example: www.emerme.com. If you have not purchased a domain yet, type "Not Purchased".',
   });
 }
 
@@ -747,7 +747,7 @@ function buildSection20_Confirmation(ctx) {
   addShortText_(ctx, 'Designation / Role', { help: 'Example: Owner, Managing Director, Manager' });
   addDate_(ctx, 'Submission Date', { required: true });
   addCheckbox_(ctx, 'Declaration', [
-    'I confirm that the information provided is correct and can be used for configuring the EMERME INDIA ' +
+    'I confirm that the information provided is correct and can be used for configuring the EMERME ' +
     'E-Commerce Website and Super Admin Panel.',
   ], { required: true });
 }
@@ -757,7 +757,7 @@ function buildSection20_Confirmation(ctx) {
  * ========================================================================== */
 function configureFormSettings_(form) {
   form.setDescription(
-    'Welcome to EMERME INDIA Website Setup!\n\n' +
+    'Welcome to EMERME Website Setup!\n\n' +
     'Please complete this form to help us understand your business requirements and configure your ' +
     'Clothing & Garments E-Commerce Website and Super Admin Management Panel.\n\n' +
     'This form collects your business information, product categories, size and color configurations, ' +
@@ -1024,7 +1024,7 @@ function writeInfoSheet_(ss, form, folders) {
     const sheet = ss.getSheetByName(CONFIG.INFO_SHEET_NAME) || ss.insertSheet(CONFIG.INFO_SHEET_NAME);
     sheet.clear();
     const rows = [
-      ['EMERME INDIA – Website Setup Form: Key Links', ''],
+      ['EMERME – Website Setup Form: Key Links', ''],
       ['Form Title', form.getTitle()],
       ['Form Public URL (share with client)', form.getPublishedUrl()],
       ['Form Short URL', safeShortUrl_(form)],
@@ -1165,31 +1165,31 @@ function printLinks_(form, sheetUrl, folderUrl, assetsUrl) {
  * ========================================================================== */
 
 /** Prints the links of the form created earlier. */
-function showEmermeIndiaFormLinks() {
+function showEmermeFormLinks() {
   const setup = getSavedSetup_();
   if (!setup) {
-    console.warn('No saved form found. Run createEmermeIndiaForm() first.');
+    console.warn('No saved form found. Run createEmermeForm() first.');
     return;
   }
   printLinks_(setup.form, setup.sheetUrl, setup.folderUrl, setup.assetsUrl);
 }
 
 /**
- * Forgets the saved form/sheet IDs so the next createEmermeIndiaForm() run builds a
+ * Forgets the saved form/sheet IDs so the next createEmermeForm() run builds a
  * new form. It does NOT delete the form, the spreadsheet or any responses.
  * (If BLOCK_DUPLICATE_TITLE is true you must also trash/rename the old form.)
  */
-function resetEmermeIndiaFormSetup() {
+function resetEmermeFormSetup() {
   const props = PropertiesService.getScriptProperties();
   Object.keys(PROP_KEYS).forEach(function (k) { props.deleteProperty(PROP_KEYS[k]); });
   console.log('Saved IDs cleared. Existing files and responses were NOT deleted.');
 }
 
-/** Automated structure check – run after createEmermeIndiaForm(). */
-function testEmermeIndiaFormStructure() {
+/** Automated structure check – run after createEmermeForm(). */
+function testEmermeFormStructure() {
   const setup = getSavedSetup_();
   if (!setup) {
-    console.error('FAIL: no saved form. Run createEmermeIndiaForm() first.');
+    console.error('FAIL: no saved form. Run createEmermeForm() first.');
     return;
   }
   const form = setup.form;

@@ -1,4 +1,4 @@
-# EMERME INDIA – E-Commerce Website Setup & Configuration Form
+# EMERME – E-Commerce Website Setup & Configuration Form
 
 This guide covers the Google Apps Script in [Code.gs](Code.gs). Running it builds the client requirement form and its linked response spreadsheet automatically.
 
@@ -6,21 +6,21 @@ This guide covers the Google Apps Script in [Code.gs](Code.gs). Running it build
 
 | Item | Name |
 |---|---|
-| Google Form | EMERME INDIA – E-Commerce Website Setup & Configuration Form |
-| Response spreadsheet | EMERME INDIA – Client Requirements Responses (sheets: `Client Responses`, `Form Info`) |
-| Drive folder (optional) | EMERME INDIA – Website Setup → contains the form, the sheet and a `Client Logo & Brand Assets` subfolder |
+| Google Form | EMERME – E-Commerce Website Setup & Configuration Form |
+| Response spreadsheet | EMERME – Client Requirements Responses (sheets: `Client Responses`, `Form Info`) |
+| Drive folder (optional) | EMERME – Website Setup → contains the form, the sheet and a `Client Logo & Brand Assets` subfolder |
 
 The form has 20 main sections, 9 conditional sub-sections and 108 questions (33 required).
 
 ## Deployment steps
 
 1. Open https://script.google.com/ while signed in to the Google account that should own the form.
-2. Click **New project**. Rename it to something like `EMERME INDIA Form Builder`.
+2. Click **New project**. Rename it to something like `EMERME Form Builder`.
 3. Delete the sample code in `Code.gs` and paste the entire contents of [Code.gs](Code.gs).
 4. Click **Save** (💾 or Ctrl/Cmd + S).
-5. In the function dropdown on the toolbar, select **createEmermeIndiaForm**.
+5. In the function dropdown on the toolbar, select **createEmermeForm**.
 6. Click **Run**.
-7. Authorize: **Review permissions** → choose your account → **Advanced** → **Go to EMERME INDIA Form Builder (unsafe)** → **Allow**. This warning appears for every personal script you write; the script only gets access to Forms, Sheets and Drive in your own account.
+7. Authorize: **Review permissions** → choose your account → **Advanced** → **Go to EMERME Form Builder (unsafe)** → **Allow**. This warning appears for every personal script you write; the script only gets access to Forms, Sheets and Drive in your own account.
 8. Open **Execution log** (it opens automatically at the bottom). The run takes about 1–3 minutes.
 9. Copy the links printed at the end:
    ```
@@ -30,18 +30,18 @@ The form has 20 main sections, 9 conditional sub-sections and 108 questions (33 
    ```
    Send the client **only the FORM PUBLIC URL**. Keep the Edit URL internal.
 
-Then run **testEmermeIndiaFormStructure** from the same dropdown. It should finish with `RESULT: N passed, 0 failed`.
+Then run **testEmermeFormStructure** from the same dropdown. It should finish with `RESULT: N passed, 0 failed`.
 
 ### Utility functions
 
 | Function | Purpose |
 |---|---|
-| `showEmermeIndiaFormLinks()` | Prints the saved links again. |
-| `testEmermeIndiaFormStructure()` | Automated check of sections, branches, required fields and sheet link. |
-| `resetEmermeIndiaFormSetup()` | Clears the saved IDs so the next run builds a new form. **It deletes nothing.** |
+| `showEmermeFormLinks()` | Prints the saved links again. |
+| `testEmermeFormStructure()` | Automated check of sections, branches, required fields and sheet link. |
+| `resetEmermeFormSetup()` | Clears the saved IDs so the next run builds a new form. **It deletes nothing.** |
 
 ### Duplicate protection
-- Running `createEmermeIndiaForm()` a second time creates nothing new. It just prints the existing links.
+- Running `createEmermeForm()` a second time creates nothing new. It just prints the existing links.
 - If a form with the same title already exists in your Drive (for example, one created from a different script project), the script stops and lists it. To build a new copy anyway, move the old one to Trash or set `CONFIG.BLOCK_DUPLICATE_TITLE = false`.
 - If a run fails partway through, the incomplete form and sheet are moved to Trash (recoverable for 30 days), so the next run starts clean.
 - A script lock blocks two runs from going at the same time.
@@ -83,7 +83,7 @@ Each sub-section only appears for a "Yes" answer, and each holds only questions 
 ## Testing checklist
 
 **Automated**
-- [ ] `testEmermeIndiaFormStructure()` reports `0 failed`
+- [ ] `testEmermeFormStructure()` reports `0 failed`
 
 **Structure (open the FORM EDIT URL)**
 - [ ] Title and description match the brief

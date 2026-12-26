@@ -94,7 +94,7 @@ export default function OrderDetail() {
               <Link to={`/admin/customers/${o.userId}`} className="font-semibold text-brand-700">{o.customerName}</Link>
               <a href={`tel:${o.customerPhone}`} className="flex items-center gap-2 text-slate-600"><Phone size={15} />{o.customerPhone}</a>
               <a href={`mailto:${o.customerEmail}`} className="flex items-center gap-2 text-slate-600"><Mail size={15} />{o.customerEmail}</a>
-              <a href={`https://wa.me/91${wa}?text=${encodeURIComponent(`Hello ${o.customerName}, regarding your EMERME INDIA order ${o.id}`)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700"><MessageCircle size={15} />WhatsApp customer</a>
+              <a href={`https://wa.me/91${wa}?text=${encodeURIComponent(`Hello ${o.customerName}, regarding your EMERME order ${o.id}`)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700"><MessageCircle size={15} />WhatsApp customer</a>
             </div>
           </Panel>
           <Panel title="Shipping Address">

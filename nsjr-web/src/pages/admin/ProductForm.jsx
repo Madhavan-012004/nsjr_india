@@ -16,7 +16,7 @@ import { inr } from '../../lib/format.js'
 const blank = (categoryId) => ({
   name: '', sku: '', categoryId, collections: [], subcategory: '', gender: 'Men', art: 'vest',
   shortDesc: '', description: '', features: [], fabric: 'Cotton', material: '', pattern: 'Solid', fit: 'Regular Fit',
-  sleeve: '', neck: '', occasion: 'Daily Wear', brand: 'EMERME INDIA', care: 'Machine wash cold, dry in shade',
+  sleeve: '', neck: '', occasion: 'Daily Wear', brand: 'EMERME', care: 'Machine wash cold, dry in shade',
   mrp: '', price: '', offerPrice: '', costPrice: '', gstRate: '', hsn: '', useDesign: false, colors: [], sizes: [], stock: {}, images: [], colorImages: {},
   featured: false, active: true, rating: 0, reviewCount: 0,
 })

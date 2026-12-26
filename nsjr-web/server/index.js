@@ -1,5 +1,5 @@
 /**
- * EMERME INDIA – local authentication server.
+ * EMERME – local authentication server.
  * Email OTP signup, email + password login, password reset and Google sign-in.
  * Accounts are stored in server/data/users.json (passwords hashed with scrypt).
  * Secrets come from .env – never put them in the front-end.
@@ -100,14 +100,14 @@ async function sendOtp(purpose, email, data) {
   limit(`otp:${email}`, 5, 3600_000)
   limit('otp:all', 100, 3600_000)
   const code = String(randomInt(100000, 1000000))
-  const subject = purpose === 'signup' ? 'Verify your EMERME INDIA account' : 'Reset your EMERME INDIA password'
+  const subject = purpose === 'signup' ? 'Verify your EMERME account' : 'Reset your EMERME password'
   if (mailer) {
     try {
       await mailer.sendMail({
         from: env.MAIL_FROM || env.SMTP_USER,
         to: email,
         subject,
-        text: `Your EMERME INDIA verification code is ${code}.\nIt expires in 10 minutes. If you did not request this, ignore this email.`,
+        text: `Your EMERME verification code is ${code}.\nIt expires in 10 minutes. If you did not request this, ignore this email.`,
       })
     } catch (e) {
       console.error('Mail send failed:', e.message)

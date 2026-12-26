@@ -87,23 +87,23 @@ function addGstAndArt(db) {
 }
 
 /**
- * Version 5: the shop was renamed to Emerme. Only the old built-in name is replaced, so a name
- * typed by hand is kept. The admin password now lives in the server's .env, not in the browser.
+ * Versions 5 and 6: the shop was renamed to EMERME. Only the old built-in names are replaced, so a
+ * name typed by hand is kept. The admin password now lives in the server's .env, not in the browser.
  */
-const OLD_NAME = 'NSJR INDIA'
+const OLD_NAMES = ['NSJR INDIA', 'EMERME INDIA']
 
 function toEmerme(db) {
-  if (db.version !== 4) return db
+  if (db.version !== 4 && db.version !== 5) return db
   const { settings } = db
   const { name } = DEFAULT_SETTINGS.store
   const { passwordHash, ...admin } = settings.admin || {}
   return {
     ...db,
-    version: 5,
-    products: db.products.map((p) => (p.brand === OLD_NAME ? { ...p, brand: name } : p)),
+    version: 6,
+    products: db.products.map((p) => (OLD_NAMES.includes(p.brand) ? { ...p, brand: name } : p)),
     settings: {
       ...settings,
-      store: { ...settings.store, name: settings.store.name === OLD_NAME ? name : settings.store.name },
+      store: { ...settings.store, name: OLD_NAMES.includes(settings.store.name) ? name : settings.store.name },
       admin: { ...admin, email: DEFAULT_SETTINGS.admin.email },
     },
   }
