@@ -80,7 +80,7 @@ export default function OrderDetails() {
         <div className="divide-y divide-slate-100">
           {o.items.map((it, i) => (
             <Link key={i} to={`/product/${it.productId}`} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-              <div className="h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-brand-50"><ProductImage image={it.image || undefined} art={it.art} color={it.colorHex} /></div>
+              <div className="h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-brand-50"><ProductImage image={it.image || undefined} art={it.art} color={it.colorHex} partColors={it.partColors} /></div>
               <div className="min-w-0 flex-1 text-sm">
                 <div className="line-clamp-2 font-medium text-slate-800">{it.name}</div>
                 <div className="mt-0.5 text-xs text-slate-500">Size {it.size} · {it.color} · Qty {it.qty}</div>

@@ -26,7 +26,7 @@ export default function Reports() {
       }),
       report.notes.join('\n'),
     ]
-    downloadFile(`nsjr-${type}-report-${to}.csv`, blocks.join('\n\n'))
+    downloadFile(`emerme-${type}-report-${to}.csv`, blocks.join('\n\n'))
   }
 
   return (

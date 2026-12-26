@@ -1,13 +1,5 @@
 import { DEFAULT_SETTINGS, DEFAULT_CATEGORIES } from '../data/seed.js'
 
-/** Replaces the first build's default admin login in already-saved data. */
-function migrateAdmin(db) {
-  const admin = db.settings?.admin
-  if (admin?.email !== 'admin@nsjrindia.local') return db
-  const { email, passwordHash } = DEFAULT_SETTINGS.admin
-  return { ...db, settings: { ...db.settings, admin: { ...admin, email, passwordHash } } }
-}
-
 /**
  * Upgrades data saved by the first build (version 1): removes the built-in sample
  * records and keeps anything that was added or uploaded by hand.
@@ -22,7 +14,7 @@ const SAMPLE_STORE = {
 }
 
 export function migrateDb(saved) {
-  return addGstAndArt(toGarmentsCatalogue(removeSamples(migrateAdmin(saved))))
+  return toEmerme(addGstAndArt(toGarmentsCatalogue(removeSamples(saved))))
 }
 
 function removeSamples(db) {
@@ -90,6 +82,29 @@ function addGstAndArt(db) {
       gst: settings.gst || DEFAULT_SETTINGS.gst,
       artStyles: settings.artStyles || {},
       invoice: { ...settings.invoice, note },
+    },
+  }
+}
+
+/**
+ * Version 5: the shop was renamed to Emerme. Only the old built-in name is replaced, so a name
+ * typed by hand is kept. The admin password now lives in the server's .env, not in the browser.
+ */
+const OLD_NAME = 'NSJR INDIA'
+
+function toEmerme(db) {
+  if (db.version !== 4) return db
+  const { settings } = db
+  const { name } = DEFAULT_SETTINGS.store
+  const { passwordHash, ...admin } = settings.admin || {}
+  return {
+    ...db,
+    version: 5,
+    products: db.products.map((p) => (p.brand === OLD_NAME ? { ...p, brand: name } : p)),
+    settings: {
+      ...settings,
+      store: { ...settings.store, name: settings.store.name === OLD_NAME ? name : settings.store.name },
+      admin: { ...admin, email: DEFAULT_SETTINGS.admin.email },
     },
   }
 }

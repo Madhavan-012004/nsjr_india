@@ -196,13 +196,13 @@ export function Rating({ value, count, className }) {
 
 export function Logo({ compact, light, className }) {
   return (
-    <Link to="/" className={cx('flex items-center gap-2', className)} aria-label="NSJR INDIA home">
+    <Link to="/" className={cx('flex items-center gap-2', className)} aria-label="EMERME INDIA home">
       <svg viewBox="0 0 48 32" className={cx('shrink-0', compact ? 'h-7 w-10' : 'h-8 w-12')} aria-hidden="true">
         <path d="M24 4a4 4 0 0 1 4 4c0 1.9-1.4 2.9-2.6 3.7-.8.5-1.4 1-1.4 1.9v1.3l18.6 11.3c1.3.8.7 2.8-.8 2.8H6.2c-1.5 0-2.1-2-.8-2.8L24 14.9"
           fill="none" style={{ stroke: light ? 'var(--hero-accent)' : 'var(--logo)' }} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span className="leading-none">
-        <span className={cx('block font-display font-bold tracking-wide', compact ? 'text-lg' : 'text-xl', light ? 'text-white' : 'text-brand-900')}>NSJR INDIA</span>
+        <span className={cx('block font-display font-bold tracking-wide', compact ? 'text-lg' : 'text-xl', light ? 'text-white' : 'text-brand-900')}>EMERME INDIA</span>
         {!compact && <span className={cx('mt-0.5 block text-[10px] font-medium uppercase tracking-[0.18em]', light ? 'text-brand-200' : 'text-slate-500')}>Garments & Innerwear</span>}
       </span>
     </Link>
@@ -210,7 +210,7 @@ export function Logo({ compact, light, className }) {
 }
 
 /** Page banner: the same ribbons and serif headline as the home page. Sticky and compact on phones. */
-export function PageHeader({ title, eyebrow = 'NSJR INDIA', subtitle, right, back = true, className }) {
+export function PageHeader({ title, eyebrow = 'EMERME INDIA', subtitle, right, back = true, className }) {
   const nav = useNavigate()
   return (
     <div className={cx('sticky top-0 z-20 -mx-4 mb-4 border-b border-ice bg-(--hero-bg) md:border-0 md:bg-transparent md:relative md:top-auto md:z-0 md:-mx-8 md:mb-8', className)}>

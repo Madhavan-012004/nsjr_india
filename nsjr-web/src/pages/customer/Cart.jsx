@@ -57,7 +57,7 @@ export default function Cart() {
           {cartLines.map((l) => (
             <div key={l.key} className="flex gap-3 rounded-2xl bg-white p-3 ring-1 ring-slate-200/70">
               <Link to={`/product/${l.productId}`} className="h-28 w-22 shrink-0 overflow-hidden rounded-xl bg-brand-50">
-                <ProductImage product={l.product} colorName={l.color} color={l.colorHex} />
+                <ProductImage product={l.product} colorName={l.color} color={l.colorHex} partColors={l.partColors} />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col">
                 <Link to={`/product/${l.productId}`} className="line-clamp-2 text-sm font-medium text-slate-800">{l.product.name}</Link>

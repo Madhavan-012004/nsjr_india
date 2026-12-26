@@ -5,7 +5,6 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { createSeed, DB_VERSION } from '../data/seed.js'
-import { hashPassword } from '../lib/hash.js'
 import { uid } from '../lib/format.js'
 import { api } from '../lib/api.js'
 import { migrateDb } from './migrate.js'
@@ -13,8 +12,8 @@ import { stockKey, totalStock, variantStock, effPrice, computeTotals, isCampaign
 import { useToast } from './ToastContext.jsx'
 import { ArtStylesCtx } from '../lib/recolor.js'
 
-const DB_KEY = 'nsjr.db.v1'
-const SESSION_KEY = 'nsjr.session.v1'
+const DB_KEY = 'emerme.db.v1'
+const SESSION_KEY = 'emerme.session.v1'
 const EMPTY_SESSION = { userId: null, admin: false, cart: [], wishlist: [], recentSearches: [] }
 
 function loadDb() {
@@ -158,18 +157,20 @@ export function StoreProvider({ children }) {
   const currentUser = () => dbRef.current.users.find((x) => x.id === sessionRef.current.userId)
   const setCart = (fn) => updateUser({ cart: fn(currentUser()?.cart || []) })
 
-  const addToCart = (productId, size, color, qty = 1) => {
+  const addToCart = (productId, size, color, qty = 1, partColors = {}) => {
     const me = currentUser()
     if (!me) return { ok: false, needLogin: true, error: 'Please login to add items to your cart' }
     const p = dbRef.current.products.find((x) => x.id === productId)
     if (!p) return { ok: false, error: 'Product not found' }
     const avail = variantStock(p, size, color)
-    const key = `${productId}|${size}|${color}`
+    // The same product with different part colours is a different line in the cart
+    const mix = Object.entries(partColors || {}).filter(([, v]) => v).sort(([a], [b]) => (a < b ? -1 : 1))
+    const key = `${productId}|${size}|${color}${mix.length ? `|${mix.map(([k, v]) => `${k}:${v}`).join(',')}` : ''}`
     const existing = (me.cart || []).find((l) => l.key === key)
     const want = (existing?.qty || 0) + qty
     if (avail <= 0) return { ok: false, error: 'This size/colour is out of stock' }
     if (want > avail) return { ok: false, error: `Only ${avail} left in stock` }
-    setCart((cart) => (existing ? cart.map((l) => (l.key === key ? { ...l, qty: want } : l)) : [...cart, { key, productId, size, color, qty }]))
+    setCart((cart) => (existing ? cart.map((l) => (l.key === key ? { ...l, qty: want } : l)) : [...cart, { key, productId, size, color, qty, ...(mix.length ? { partColors: Object.fromEntries(mix) } : {}) }]))
     return { ok: true }
   }
   const updateCartQty = (key, qty) =>
@@ -243,6 +244,17 @@ export function StoreProvider({ children }) {
     })
   }, [])
 
+  // An admin session is only as good as the server says: drop one left over from an old admin ID.
+  useEffect(() => {
+    const { admin, adminToken } = sessionRef.current
+    if (!admin) return
+    const drop = () => updateSession((s) => ({ ...s, admin: false, adminToken: null }))
+    if (!adminToken) return void drop()
+    api('me', undefined, adminToken).then((r) => {
+      if (r.ok && !r.user.isAdmin && sessionRef.current.adminToken === adminToken) drop()
+    })
+  }, [])
+
   const updateUser = (patch) =>
     updateDb((d) => ({ ...d, users: d.users.map((u) => (u.id === sessionRef.current.userId ? { ...u, ...patch } : u)) }))
 
@@ -285,7 +297,7 @@ export function StoreProvider({ children }) {
     const t0 = { gst: d.settings.gst?.enabled }
     const items = lines.map((l) => ({
       productId: l.product.id, name: l.product.name, sku: l.product.sku, art: l.product.art, image: l.product.colorImages?.[l.color]?.[0] || (l.product.useDesign ? '' : l.product.images?.[0]) || '',
-      size: l.size, color: l.color, colorHex: l.colorHex, qty: l.qty, price: effPrice(l.product), gstRate: t0.gst ? gstRateOf(l.product, d.settings) : null, hsn: l.product.hsn || '', mrp: l.product.mrp, costPrice: l.product.costPrice || 0,
+      size: l.size, color: l.color, colorHex: l.colorHex, ...(l.partColors ? { partColors: l.partColors } : {}), qty: l.qty, price: effPrice(l.product), gstRate: t0.gst ? gstRateOf(l.product, d.settings) : null, hsn: l.product.hsn || '', mrp: l.product.mrp, costPrice: l.product.costPrice || 0,
     }))
     if (!hasStockFor(d, items)) return { ok: false, error: 'Some items are no longer available in the selected quantity. Please review your cart.' }
     const coupon = findCoupon(couponCode)
@@ -294,7 +306,7 @@ export function StoreProvider({ children }) {
     const n = d.counters.order + 1
     const now = new Date().toISOString()
     const order = {
-      id: 'NSJR' + n, invoiceNo: '', userId: u.id, customerName: u.name, customerEmail: u.email, customerPhone: u.phone || address.phone,
+      id: 'EMERME' + n, invoiceNo: '', userId: u.id, customerName: u.name, customerEmail: u.email, customerPhone: u.phone || address.phone,
       items, subtotal: t.subtotal, couponCode: appliedCoupon, couponOff: t.couponOff, shipping: t.shipping, codCharge: t.codCharge, total: t.total, gst: t.gst,
       address, paymentMethod, paymentStatus: paymentMethod === 'cod' ? 'cod' : 'unpaid', transactionId: '',
       status: 'Pending', timeline: [{ status: 'Pending', at: now }], createdAt: now,
@@ -379,22 +391,10 @@ export function StoreProvider({ children }) {
   }
 
   // ------------------------------------------------------------ admin
-  const adminLogin = (email, password) => {
-    const a = dbRef.current.settings.admin
-    if (email.trim().toLowerCase() !== a.email.toLowerCase() || hashPassword(password) !== a.passwordHash)
-      return { ok: false, error: 'Invalid admin email or password' }
-    updateSession((s) => ({ ...s, admin: true }))
-    return { ok: true }
-  }
   const adminLogout = () => {
     const { adminToken } = sessionRef.current
     if (adminToken) api('logout', {}, adminToken)
     updateSession((s) => ({ ...s, admin: false, adminToken: null }))
-  }
-  const changeAdminPassword = (oldPw, newPw) => {
-    if (hashPassword(oldPw) !== dbRef.current.settings.admin.passwordHash) return { ok: false, error: 'Current password is incorrect' }
-    updateDb((d) => ({ ...d, settings: { ...d.settings, admin: { ...d.settings.admin, passwordHash: hashPassword(newPw) } } }))
-    return { ok: true }
   }
 
   const saveProduct = (p) => {
@@ -498,7 +498,7 @@ export function StoreProvider({ children }) {
     addToCart, updateCartQty, removeFromCart, clearCart, toggleWishlist, addRecentSearch, clearRecentSearches,
     signIn, logout, updateProfile, changePassword, saveAddress, deleteAddress,
     findCoupon, createOrder, completePayment, failPayment, updateOrderStatus, saveTracking, addReview,
-    adminLogin, adminLogout, changeAdminPassword, saveProduct, deleteProduct, toggleProduct, setStock, importStock,
+    adminLogout, saveProduct, deleteProduct, toggleProduct, setStock, importStock,
     saveCategory, deleteCategory, moveCategory, saveCampaign, deleteCampaign, saveCoupon, deleteCoupon,
     saveSettings, markNotificationRead, markAllNotificationsRead, clearNotifications, clearAllData,
   }

@@ -10,6 +10,10 @@ import ProductCard from '../../components/ProductCard.jsx'
 import { Button, Price, Rating, Sheet, EmptyState, Input, Textarea, QtyStepper, SectionTitle, cx } from '../../components/ui.jsx'
 import { effPrice, variantStock, totalStock, colorStock, gstRateOf } from '../../lib/pricing.js'
 import { fmtDate } from '../../lib/format.js'
+import { customerPieces } from '../../lib/recolor.js'
+
+// Colours a customer can give a part of the garment
+const PART_PALETTE = ['#111827', '#ffffff', '#6b7280', '#dc2626', '#ec4899', '#eab308', '#16a34a', '#2563eb', '#1e3a8a', '#7c3aed', '#f97316', '#0f766e']
 
 const SIZE_CHART = [
   ['XS', '34', '27', '26'], ['S', '36', '29', '27'], ['M', '38', '31', '28'], ['L', '40', '33', '29'],
@@ -33,6 +37,7 @@ export default function ProductDetails() {
   const [sizeError, setSizeError] = useState(false)
   const [chart, setChart] = useState(false)
   const [slide, setSlide] = useState(0)
+  const [partColors, setPartColors] = useState({})
   const sizeRef = useRef(null)
 
   const similar = useMemo(
@@ -53,6 +58,11 @@ export default function ProductDetails() {
   const colorPhotos = product.colorImages?.[colorObj.name]
   const images = colorPhotos?.length ? colorPhotos : product.images?.length && !product.useDesign ? product.images : [null]
 
+  // Parts of a colour-changing design that the admin lets customers colour themselves
+  const design = product.useDesign ? db.settings.artStyles?.[product.art]?.custom : null
+  const parts = design ? customerPieces(design) : []
+  const chosen = Object.fromEntries(Object.entries(partColors).filter(([k, v]) => v && parts.some((p) => p.id === k)))
+
   const add = (buyNow) => {
     if (!size) {
       setSizeError(true)
@@ -60,7 +70,7 @@ export default function ProductDetails() {
       toast('Please select a size', 'error')
       return
     }
-    const r = addToCart(product.id, size, color, qty)
+    const r = addToCart(product.id, size, color, qty, chosen)
     if (r.needLogin) {
       toast(r.error, 'info')
       return nav(`/login?next=${encodeURIComponent(`/product/${product.id}?${new URLSearchParams({ size, color })}`)}`)
@@ -71,7 +81,7 @@ export default function ProductDetails() {
   }
 
   const share = async () => {
-    const data = { title: product.name, text: `Check out ${product.name} at NSJR INDIA`, url: window.location.href }
+    const data = { title: product.name, text: `Check out ${product.name} at EMERME INDIA`, url: window.location.href }
     try {
       if (navigator.share) await navigator.share(data)
       else { await navigator.clipboard.writeText(data.url); toast('Link copied', 'info') }
@@ -88,7 +98,7 @@ export default function ProductDetails() {
             onScroll={(e) => setSlide(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
             {images.map((img, i) => (
               <div key={i} className="aspect-[4/5] w-full shrink-0 snap-center bg-brand-50">
-                <ProductImage product={product} image={img || undefined} colorName={colorObj.name} color={colorObj.hex} alt={`${product.name} – image ${i + 1}`} />
+                <ProductImage product={product} image={img || undefined} colorName={colorObj.name} color={colorObj.hex} partColors={chosen} alt={`${product.name} – image ${i + 1}`} />
               </div>
             ))}
           </div>
@@ -155,6 +165,33 @@ export default function ProductDetails() {
               })}
             </div>
           </div>
+
+          {/* Colour each part (only for designs the store has cut into parts) */}
+          {parts.length > 0 && (
+            <div className="mt-5 rounded-2xl bg-white p-4 ring-1 ring-slate-200/70">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-slate-900">Make it yours: colour each part</h3>
+                {Object.keys(chosen).length > 0 && <button type="button" onClick={() => setPartColors({})} className="text-xs font-semibold text-brand-600">Reset</button>}
+              </div>
+              <div className="mt-3 space-y-3">
+                {parts.map((pc) => (
+                  <div key={pc.id}>
+                    <div className="text-xs font-medium text-slate-600">{pc.name}</div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <button type="button" title="Same as the product colour" aria-label={`${pc.name}: same as product colour`} onClick={() => setPartColors((x) => ({ ...x, [pc.id]: '' }))}
+                        className={cx('h-8 rounded-full border px-2.5 text-[11px] font-semibold transition', !chosen[pc.id] ? 'border-brand-700 bg-brand-50 text-brand-800' : 'border-slate-200 text-slate-500')}>Match</button>
+                      {PART_PALETTE.map((hex) => (
+                        <button key={hex} type="button" aria-label={`${pc.name} ${hex}`} onClick={() => setPartColors((x) => ({ ...x, [pc.id]: hex }))}
+                          className={cx('h-8 w-8 rounded-full border-2 p-0.5 transition', chosen[pc.id] === hex ? 'border-brand-700' : 'border-transparent')}>
+                          <span className="block h-full w-full rounded-full border border-black/10" style={{ background: hex }} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Sizes */}
           <div className="mt-5" ref={sizeRef}>

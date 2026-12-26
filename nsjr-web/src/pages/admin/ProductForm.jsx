@@ -16,7 +16,7 @@ import { inr } from '../../lib/format.js'
 const blank = (categoryId) => ({
   name: '', sku: '', categoryId, collections: [], subcategory: '', gender: 'Men', art: 'vest',
   shortDesc: '', description: '', features: [], fabric: 'Cotton', material: '', pattern: 'Solid', fit: 'Regular Fit',
-  sleeve: '', neck: '', occasion: 'Daily Wear', brand: 'NSJR INDIA', care: 'Machine wash cold, dry in shade',
+  sleeve: '', neck: '', occasion: 'Daily Wear', brand: 'EMERME INDIA', care: 'Machine wash cold, dry in shade',
   mrp: '', price: '', offerPrice: '', costPrice: '', gstRate: '', hsn: '', useDesign: false, colors: [], sizes: [], stock: {}, images: [], colorImages: {},
   featured: false, active: true, rating: 0, reviewCount: 0,
 })
@@ -123,7 +123,7 @@ export default function ProductForm() {
     nav('/admin/products')
   }
 
-  const autoSku = () => set('sku', `NSJR-${(p.categoryId || 'gen').slice(0, 3).toUpperCase()}-${String(Date.now()).slice(-4)}`)
+  const autoSku = () => set('sku', `EMERME-${(p.categoryId || 'gen').slice(0, 3).toUpperCase()}-${String(Date.now()).slice(-4)}`)
 
   return (
     <div className="animate-fade-up space-y-4 pb-24">
@@ -138,7 +138,7 @@ export default function ProductForm() {
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Product name" required error={errors.name} className="sm:col-span-2"><Input value={p.name} onChange={(e) => set('name', e.target.value)} placeholder="e.g. Men's Cotton Rib Vest (Pack of 3)" /></Field>
               <Field label="SKU / Product code" required error={errors.sku}>
-                <div className="flex gap-2"><Input value={p.sku} onChange={(e) => set('sku', e.target.value.toUpperCase())} placeholder="NSJR-MEN-025" /><Button variant="soft" onClick={autoSku}>Auto</Button></div>
+                <div className="flex gap-2"><Input value={p.sku} onChange={(e) => set('sku', e.target.value.toUpperCase())} placeholder="EMERME-MEN-025" /><Button variant="soft" onClick={autoSku}>Auto</Button></div>
               </Field>
               <Field label="Gender"><Select value={p.gender} onChange={(e) => set('gender', e.target.value)}>{ATTRIBUTE_OPTIONS.gender.map((g) => <option key={g}>{g}</option>)}</Select></Field>
               <Field label="Category" required error={errors.categoryId}>

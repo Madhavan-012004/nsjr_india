@@ -78,7 +78,7 @@ function Shop() {
 
   return (
     <div className="animate-fade-up">
-      <PageHeader eyebrow={cat ? 'Collection' : 'NSJR INDIA'} title={title} subtitle={`${results.length} product${results.length === 1 ? '' : 's'}`} />
+      <PageHeader eyebrow={cat ? 'Collection' : 'EMERME INDIA'} title={title} subtitle={`${results.length} product${results.length === 1 ? '' : 's'}`} />
 
       {/* Nothing added here yet: no filters or sorting to offer */}
       {base.length === 0 ? (

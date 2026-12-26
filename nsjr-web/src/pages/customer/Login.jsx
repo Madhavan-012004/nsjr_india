@@ -13,7 +13,7 @@ const EMPTY = { name: '', email: '', password: '', code: '' }
 export default function Login({ mode = 'login' }) {
   const tr = useT()
   const isSignup = mode === 'signup'
-  const { user, isAdmin, signIn, adminLogin } = useStore()
+  const { user, isAdmin, signIn } = useStore()
   const { toast } = useToast()
   const nav = useNavigate()
   const [params] = useSearchParams()
@@ -82,8 +82,6 @@ export default function Login({ mode = 'login' }) {
     } else if (isSignup) {
       if (validate(['name', 'email', 'newPassword'])) run('signup/start', f, codeSent('otp'))
     } else if (validate(['email', 'password'])) {
-      // The Super Admin can sign in from this page too
-      if (adminLogin(f.email, f.password).ok) return nav('/admin', { replace: true })
       run('login', { email: f.email, password: f.password }, finish)
     }
   }

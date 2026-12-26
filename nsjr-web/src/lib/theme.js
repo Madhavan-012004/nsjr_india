@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 
-const KEY = 'nsjr.theme'
+const KEY = 'emerme.theme'
 const listeners = new Set()
 const isDark = () => document.documentElement.classList.contains('dark')
 

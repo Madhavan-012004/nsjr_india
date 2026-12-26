@@ -19,7 +19,7 @@ export default function Customers() {
   }, [db.users, db.orders])
   const list = rows.filter((u) => !q || [u.name, u.email, u.phone, u.city].join(' ').toLowerCase().includes(q.toLowerCase()))
 
-  const exportCSV = () => downloadFile('nsjr-customers.csv', toCSV(rows, [
+  const exportCSV = () => downloadFile('emerme-customers.csv', toCSV(rows, [
     { label: 'Name', value: 'name' }, { label: 'Email', value: 'email' }, { label: 'Phone', value: 'phone' }, { label: 'City', value: 'city' },
     { label: 'Orders', value: 'orders' }, { label: 'Total Spent', value: 'spent' }, { label: 'Joined', value: (u) => fmtDate(u.createdAt) },
   ]))

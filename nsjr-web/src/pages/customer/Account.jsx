@@ -24,7 +24,7 @@ export default function Account() {
       <div className="animate-fade-up mx-auto max-w-3xl py-10">
         <div className="mx-auto max-w-md text-center">
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand-50 text-brand-600"><User size={36} /></div>
-          <h1 className="mt-4 font-display text-3xl font-bold text-brand-900">{tr('Welcome to NSJR INDIA')}</h1>
+          <h1 className="mt-4 font-display text-3xl font-bold text-brand-900">{tr('Welcome to EMERME INDIA')}</h1>
           <p className="mt-1 text-sm text-slate-500">{tr('Login to view your orders, wishlist and saved addresses.')}</p>
           <div className="mt-6 flex gap-3">
             <Button as={Link} to="/login" block size="lg">{tr('Login')}</Button>

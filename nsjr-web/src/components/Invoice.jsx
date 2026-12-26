@@ -1,6 +1,7 @@
 import { ProductImage } from './ProductArt.jsx'
 import { inr, fmtDate } from '../lib/format.js'
 import { PAYMENT_LABEL } from './ui.jsx'
+import { stateCode } from '../lib/gst.js'
 
 export default function Invoice({ order, settings, view }) {
   const s = settings.store
@@ -26,7 +27,7 @@ export default function Invoice({ order, settings, view }) {
           <div className="font-display text-2xl font-bold text-brand-900">{s.name}</div>
           <div className="text-xs uppercase tracking-widest text-slate-500">{s.tagline}</div>
           <div className="mt-2 max-w-xs text-xs leading-5 text-slate-600">
-            {s.address}{s.address && <br />}{[s.phone, s.email].filter(Boolean).join(' · ')}{g && s.gstin && <><br />GSTIN: {s.gstin}</>}
+            {s.address}{s.address && <br />}{[s.phone, s.email].filter(Boolean).join(' · ')}{g && s.gstin && <><br />GSTIN: {s.gstin}</>}{g && s.state && <><br />State: {s.state}{stateCode(s.state) ? ` (${stateCode(s.state)})` : ''}</>}
           </div>
         </div>
         <div className="sm:text-right">
@@ -51,6 +52,7 @@ export default function Invoice({ order, settings, view }) {
         <div className="sm:text-right">
           <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Customer</div>
           <div className="mt-1 text-xs leading-5 text-slate-600">{order.customerName}<br />{order.customerEmail}<br />{order.customerPhone}</div>
+          {g && <div className="mt-2 text-xs leading-5 text-slate-600">Place of supply: <b>{a.state}{stateCode(a.state) ? ` (${stateCode(a.state)})` : ''}</b><br />{sameState ? 'Within the state: CGST + SGST' : 'Between states: IGST'}</div>}
         </div>
       </div>
       <div className="overflow-x-auto">

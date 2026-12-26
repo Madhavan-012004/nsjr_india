@@ -1,5 +1,5 @@
 /**
- * NSJR INDIA – local authentication server.
+ * EMERME INDIA – local authentication server.
  * Email OTP signup, email + password login, password reset and Google sign-in.
  * Accounts are stored in server/data/users.json (passwords hashed with scrypt).
  * Secrets come from .env – never put them in the front-end.
@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import nodemailer from 'nodemailer'
 import { OAuth2Client } from 'google-auth-library'
+import { ADMIN_EMAIL } from '../src/data/admin.js'
 
 const env = process.env
 const PORT = Number(env.AUTH_PORT) || 8787
@@ -20,9 +21,11 @@ const OTP_TTL = 10 * 60_000
 const OTP_RESEND = 60_000
 const SESSION_TTL = 30 * 24 * 3600_000
 
-// Accounts that open the admin console instead of the shop. Every sign-in method proves the
-// person owns the address (Google, or a code sent to it), so the address alone is enough.
-const ADMIN_EMAILS = String(env.ADMIN_EMAIL || '').toLowerCase().split(',').map((e) => e.trim()).filter(Boolean)
+// ADMIN_EMAIL opens the admin console instead of the shop. Its password comes only from .env:
+// it cannot be created by signup, reset by email code or changed from the site.
+// Google sign-in with the same address also works, as Google proves who owns it.
+const ADMIN_PASSWORD = env.ADMIN_PASSWORD || ''
+const ENV_PASSWORD_ONLY = 'The admin password is set with ADMIN_PASSWORD in the .env file on the server.'
 
 const smtpReady = Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS)
 const mailer = smtpReady
@@ -66,7 +69,8 @@ const cleanPassword = (v) => {
   return p
 }
 const findUser = (email) => db.users.find((u) => u.email === email)
-const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, hasPassword: Boolean(u.password), createdAt: u.createdAt, isAdmin: ADMIN_EMAILS.includes(u.email) })
+const sameText = (a, b) => timingSafeEqual(Buffer.from(sha(a)), Buffer.from(sha(b)))
+const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, hasPassword: Boolean(u.password), createdAt: u.createdAt, isAdmin: u.email === ADMIN_EMAIL })
 
 function startSession(user) {
   const token = randomBytes(32).toString('hex')
@@ -96,14 +100,14 @@ async function sendOtp(purpose, email, data) {
   limit(`otp:${email}`, 5, 3600_000)
   limit('otp:all', 100, 3600_000)
   const code = String(randomInt(100000, 1000000))
-  const subject = purpose === 'signup' ? 'Verify your NSJR INDIA account' : 'Reset your NSJR INDIA password'
+  const subject = purpose === 'signup' ? 'Verify your EMERME INDIA account' : 'Reset your EMERME INDIA password'
   if (mailer) {
     try {
       await mailer.sendMail({
         from: env.MAIL_FROM || env.SMTP_USER,
         to: email,
         subject,
-        text: `Your NSJR INDIA verification code is ${code}.\nIt expires in 10 minutes. If you did not request this, ignore this email.`,
+        text: `Your EMERME INDIA verification code is ${code}.\nIt expires in 10 minutes. If you did not request this, ignore this email.`,
       })
     } catch (e) {
       console.error('Mail send failed:', e.message)
@@ -141,6 +145,7 @@ const routes = {
     if (name.length < 2) fail(400, 'Enter your full name')
     const email = cleanEmail(b.email)
     const password = cleanPassword(b.password)
+    if (email === ADMIN_EMAIL) fail(403, ENV_PASSWORD_ONLY)
     if (findUser(email)) fail(409, 'An account with this email already exists. Please login.')
     return sendOtp('signup', email, { name, password: hashPassword(password) })
   },
@@ -157,14 +162,22 @@ const routes = {
   'POST /api/auth/login': (b) => {
     const email = cleanEmail(b.email)
     limit(`login:${email}`, 8, 15 * 60_000)
-    const user = findUser(email)
-    if (!user || !verifyPassword(String(b.password || ''), user.password)) fail(401, 'Incorrect email or password')
+    let user = findUser(email)
+    if (email === ADMIN_EMAIL) {
+      if (!ADMIN_PASSWORD) fail(401, 'Admin password is not set. Add ADMIN_PASSWORD to the .env file and restart the server.')
+      if (!sameText(String(b.password || ''), ADMIN_PASSWORD)) fail(401, 'Incorrect email or password')
+      if (!user) {
+        user = { id: 'u-' + randomUUID(), email, name: 'Super Admin', createdAt: new Date().toISOString() }
+        db.users.push(user)
+      }
+    } else if (!user || !verifyPassword(String(b.password || ''), user.password)) fail(401, 'Incorrect email or password')
     hits.delete(`login:${email}`)
     return startSession(user)
   },
 
   'POST /api/auth/forgot/start': async (b) => {
     const email = cleanEmail(b.email)
+    if (email === ADMIN_EMAIL) fail(403, ENV_PASSWORD_ONLY)
     // Same answer whether or not the account exists, so emails cannot be probed.
     if (!findUser(email)) return { sent: true, delivery: mailer ? 'email' : 'console' }
     return sendOtp('reset', email, {})
@@ -202,6 +215,7 @@ const routes = {
 
   'POST /api/auth/password': (b, user) => {
     if (!user) fail(401, 'Please login again')
+    if (user.email === ADMIN_EMAIL) fail(403, ENV_PASSWORD_ONLY)
     limit(`pw:${user.id}`, 8, 15 * 60_000)
     if (user.password && !verifyPassword(String(b.oldPassword || ''), user.password)) fail(401, 'Current password is incorrect')
     user.password = hashPassword(cleanPassword(b.newPassword))
@@ -252,4 +266,5 @@ createServer(async (req, res) => {
   console.log(`Auth server on http://127.0.0.1:${PORT}`)
   console.log(`  Email OTP: ${smtpReady ? 'sending through ' + env.SMTP_HOST : 'NOT configured – codes are printed in this terminal'}`)
   console.log(`  Google sign-in: ${googleClient ? 'enabled' : 'NOT configured'}`)
+  console.log(`  Admin ${ADMIN_EMAIL}: ${ADMIN_PASSWORD ? 'password set' : 'NO password – add ADMIN_PASSWORD to .env'}`)
 })

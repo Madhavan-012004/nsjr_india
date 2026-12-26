@@ -1,8 +1,8 @@
 // Starting configuration only – no sample products, orders, customers, banners or coupons.
 // Everything is entered from the Super Admin Panel.
-import { hashPassword } from '../lib/hash.js'
+import { ADMIN_EMAIL } from './admin.js'
 
-export const DB_VERSION = 4
+export const DB_VERSION = 5
 
 export const COLOR_PALETTE = [
   { name: 'Black', hex: '#1f2937' },
@@ -73,7 +73,7 @@ export const DEFAULT_CATEGORIES = [
 
 export const DEFAULT_SETTINGS = {
   store: {
-    name: 'NSJR INDIA',
+    name: 'EMERME INDIA',
     tagline: 'Garments & Innerwear',
     phone: '',
     whatsapp: '',
@@ -111,7 +111,7 @@ export const DEFAULT_SETTINGS = {
   // Custom product artwork per design (vest, briefs, bra...) – see Admin → Image Customizer
   artStyles: {},
   invoice: { prefix: 'INV', note: 'This is a computer-generated invoice.' },
-  admin: { name: 'Super Admin', email: 'admin.nsjr@gmail.com', passwordHash: hashPassword('admin123') },
+  admin: { name: 'Super Admin', email: ADMIN_EMAIL },
 }
 
 export function createSeed() {

@@ -29,7 +29,7 @@ export default function Inventory() {
 
   const rows = () => db.products.flatMap((p) => p.sizes.flatMap((s) => p.colors.map((c) => ({ sku: p.sku, product: p.name, size: s, color: c.name, quantity: p.stock[stockKey(s, c.name)] || 0 }))))
   const cols = [{ label: 'sku', value: 'sku' }, { label: 'product', value: 'product' }, { label: 'size', value: 'size' }, { label: 'color', value: 'color' }, { label: 'quantity', value: 'quantity' }]
-  const exportCSV = () => downloadFile(`nsjr-stock-${new Date().toISOString().slice(0, 10)}.csv`, toCSV(rows(), cols))
+  const exportCSV = () => downloadFile(`emerme-stock-${new Date().toISOString().slice(0, 10)}.csv`, toCSV(rows(), cols))
   const onImport = async (file) => {
     if (!file) return
     try {
@@ -56,7 +56,7 @@ export default function Inventory() {
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search product / SKU" className="pl-10" />
         </div>
         <div className="grid grid-cols-3 gap-2">
-          <Button variant="outline" size="sm" onClick={() => downloadFile('nsjr-stock-template.csv', toCSV(rows().slice(0, 3), cols))}><FileDown size={16} /> Template</Button>
+          <Button variant="outline" size="sm" onClick={() => downloadFile('emerme-stock-template.csv', toCSV(rows().slice(0, 3), cols))}><FileDown size={16} /> Template</Button>
           <Button variant="outline" size="sm" onClick={() => fileRef.current.click()}><Upload size={16} /> Import</Button>
           <Button variant="outline" size="sm" onClick={exportCSV}><Download size={16} /> Export</Button>
         </div>

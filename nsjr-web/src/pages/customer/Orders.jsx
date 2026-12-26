@@ -31,7 +31,7 @@ export default function Orders() {
               <div className="mt-3 flex items-center gap-2">
                 <div className="flex -space-x-3">
                   {o.items.slice(0, 3).map((it, i) => (
-                    <div key={i} className="h-14 w-11 overflow-hidden rounded-lg bg-brand-50 ring-2 ring-white"><ProductImage image={it.image || undefined} art={it.art} color={it.colorHex} /></div>
+                    <div key={i} className="h-14 w-11 overflow-hidden rounded-lg bg-brand-50 ring-2 ring-white"><ProductImage image={it.image || undefined} art={it.art} color={it.colorHex} partColors={it.partColors} /></div>
                   ))}
                 </div>
                 <div className="min-w-0 flex-1 pl-2 text-sm text-slate-600">

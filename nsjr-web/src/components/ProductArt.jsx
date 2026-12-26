@@ -1,5 +1,6 @@
-import { memo } from 'react'
-import { DEFAULT_PARTS, useArtStyles, useRecolored } from '../lib/recolor.js'
+import { Children, cloneElement, isValidElement, memo } from 'react'
+import { useMemo } from 'react'
+import { DEFAULT_PARTS, piecesOf, pieceColors, useArtStyles, useRecoloredPieces } from '../lib/recolor.js'
 
 // Lightweight SVG garment illustrations used until real product photos are uploaded.
 function shade(hex, amt) {
@@ -135,11 +136,37 @@ const shapes = {
   ),
 }
 
-function ProductArt({ art = 'tshirt', color = '#3a0f34', className = '', label, styleOverride }) {
+// Editor mode: the shapes are drawn with the part names instead of colours ('body', 'lines', 'detail:-20'); this
+// swaps in the real colours and tags every piece with the part it belongs to, so a click can pick that part.
+function tag(node, ctx) {
+  if (Array.isArray(node)) return node.map((n) => tag(n, ctx))
+  if (!isValidElement(node)) return node
+  const p = node.props
+  const next = {}
+  let part
+  const detail = (v) => typeof v === 'string' && v.startsWith('detail:')
+  if (p.fill === 'body') { next.fill = ctx.fill; part = 'body' }
+  else if (detail(p.fill)) { next.fill = ctx.d(Number(p.fill.slice(7))); part = 'details' }
+  if (p.stroke === 'lines') { next.stroke = ctx.stroke; part = part || 'lines' }
+  else if (detail(p.stroke)) { next.stroke = ctx.d(Number(p.stroke.slice(7))); part = part || 'details' }
+  if (part) next['data-part'] = part
+  if (p.children !== undefined) next.children = Children.count(p.children) ? tag(p.children, ctx) : p.children
+  return cloneElement(node, next)
+}
+
+const EDIT_CSS = `
+.art-edit [data-part]{cursor:pointer;transition:filter .15s}
+.art-edit [data-part]:hover{filter:brightness(1.07)}
+.art-edit[data-selected="body"] [data-part="body"],
+.art-edit[data-selected="details"] [data-part="details"],
+.art-edit[data-selected="lines"] [data-part="lines"]{filter:drop-shadow(0 0 1.5px #7c3aed) drop-shadow(0 0 5px rgba(124,58,237,.75))}`
+
+function ProductArt({ art = 'tshirt', color = '#3a0f34', className = '', label, styleOverride, editable = false, selected = null, onPick, partColors }) {
   const styles = useArtStyles()
   const st = styleOverride || styles?.[art]
   const parts = { ...DEFAULT_PARTS, ...st?.parts }
-  const recolored = useRecolored(st?.custom, color)
+  const colors = useMemo(() => (st?.custom ? pieceColors(piecesOf(st.custom), color, partColors) : {}), [st?.custom, color, partColors])
+  const recolored = useRecoloredPieces(st?.custom, colors)
   const bg = 'var(--art-bg)' // Ice Silver, or charcoal in the dark theme
 
   // The admin uploaded their own artwork for this design: show it in the chosen colour
@@ -155,6 +182,20 @@ function ProductArt({ art = 'tshirt', color = '#3a0f34', className = '', label, 
   const d = (amt) => (parts.details.mode === 'fixed' ? parts.details.color : shade(fill, amt))
   const stroke = parts.lines.mode === 'fixed' ? parts.lines.color : isLight(color) ? '#94a3b8' : shade(color, -45)
   const render = shapes[art] || shapes.tshirt
+  if (editable) {
+    const ctx = { fill, stroke, d }
+    return (
+      <svg viewBox="0 -25 200 250" preserveAspectRatio="xMidYMid slice" className={`art-edit block h-full w-full ${className}`} data-selected={selected || ''} role="img" aria-label={label || art}
+        onClick={(e) => { const hit = e.target.closest?.('[data-part]'); onPick?.(hit ? hit.getAttribute('data-part') : null) }}>
+        <style>{EDIT_CSS}</style>
+        <rect y="-25" width="200" height="250" style={{ fill: bg }} />
+        <circle cx="160" cy="34" r="46" fill="#fff" opacity=".35" />
+        <circle cx="30" cy="180" r="38" fill="#fff" opacity=".25" />
+        <ellipse cx="100" cy="186" rx="58" ry="6" fill="#000" opacity=".06" />
+        <g className="art-shape">{tag(render('body', 'lines', (amt) => `detail:${amt}`), ctx)}</g>
+      </svg>
+    )
+  }
   return (
     <svg viewBox="0 -25 200 250" preserveAspectRatio="xMidYMid slice" className={`block h-full w-full ${className}`} role="img" aria-label={label || art}>
       <rect y="-25" width="200" height="250" style={{ fill: bg }} />
@@ -172,12 +213,12 @@ export default memo(ProductArt)
  * Shows an uploaded photo if there is one, otherwise the illustration.
  * With `colorName` it uses that colour's photo, then the general photos (never another colour's).
  */
-export function ProductImage({ product, image, color, colorName, art, className = '', alt }) {
+export function ProductImage({ product, image, color, colorName, art, className = '', alt, partColors }) {
   const byColor = product?.colorImages || {}
   // useDesign: the colour-changing design image (Admin → Image Customizer) replaces the general photos
   const general = product?.useDesign ? undefined : product?.images?.[0]
   const src = image || (colorName ? byColor[colorName]?.[0] : undefined) || general
     || (colorName || product?.useDesign ? undefined : Object.values(byColor).find((list) => list.length)?.[0])
   if (src) return <img src={src} alt={alt || product?.name || ''} loading="lazy" decoding="async" className={`h-full w-full object-cover ${className}`} />
-  return <ProductArt art={art || product?.art} color={color || product?.colors?.[0]?.hex} className={className} label={alt || product?.name} />
+  return <ProductArt art={art || product?.art} color={color || product?.colors?.[0]?.hex} className={className} label={alt || product?.name} partColors={partColors} />
 }

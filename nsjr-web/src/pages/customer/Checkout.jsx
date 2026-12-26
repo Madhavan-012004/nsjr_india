@@ -82,7 +82,7 @@ export default function Checkout() {
             <div className="divide-y divide-slate-100">
               {cartLines.map((l) => (
                 <div key={l.key} className="flex gap-3 py-2.5 first:pt-0 last:pb-0">
-                  <div className="h-16 w-13 shrink-0 overflow-hidden rounded-lg bg-brand-50"><ProductImage product={l.product} colorName={l.color} color={l.colorHex} /></div>
+                  <div className="h-16 w-13 shrink-0 overflow-hidden rounded-lg bg-brand-50"><ProductImage product={l.product} colorName={l.color} color={l.colorHex} partColors={l.partColors} /></div>
                   <div className="min-w-0 flex-1 text-sm">
                     <div className="truncate font-medium text-slate-800">{l.product.name}</div>
                     <div className="text-xs text-slate-500">Size {l.size} · {l.color} · Qty {l.qty}</div>

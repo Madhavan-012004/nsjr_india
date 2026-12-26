@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { LANGUAGES, translate } from './translations.js'
 
-const KEY = 'nsjr.lang'
+const KEY = 'emerme.lang'
 const Ctx = createContext({ lang: 'en', setLang: () => {}, t: (x) => x })
 
 const initial = () => {

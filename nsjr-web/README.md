@@ -1,6 +1,6 @@
-# NSJR INDIA – E-Commerce Web App (local build)
+# EMERME INDIA – E-Commerce Web App (local build)
 
-This is the mobile-first, responsive shopping website and Super Admin panel for **NSJR INDIA – Garments & Innerwear**. It is built with **React 19 + Vite + Tailwind CSS 4**.
+This is the mobile-first, responsive shopping website and Super Admin panel for **EMERME INDIA – Garments & Innerwear**. It is built with **React 19 + Vite + Tailwind CSS 4**.
 
 The app runs entirely in the browser for now. Data is stored in `localStorage`, and the payment step runs in **test mode**. Deployment, a real backend and the Razorpay integration come next.
 
@@ -34,9 +34,13 @@ Set `GOOGLE_WORKSPACE_DOMAIN` only if you want to restrict sign-in to one compan
 
 ## Admin login (local)
 
-Signing in with the address in `ADMIN_EMAIL` (see `.env`), with Google or by email, opens the admin console.
+The admin ID is `admin.emerme@gmail.com` (set in `src/data/admin.js`). Put its password in `.env`, then restart the server:
 
-Sign in on the normal Login page (`/login`): `admin.nsjr@gmail.com` / `admin123`. Change the password in **Admin → Settings → Account & Security**.
+```
+ADMIN_PASSWORD="your password"
+```
+
+Sign in on the normal Login page (`/login`) with that ID and password, or with Google using the same address. The password is never stored in the code, and cannot be reset or changed from the site.
 
 ## Adding your data
 
